@@ -33,6 +33,8 @@ HW5 的 HDMI 乒乓球拆到**兩塊 EGO-XZ7** 上：兩個人一人一塊板子
 
 ![接線與封包時序](docs/link.svg)
 
+[JA2 完整腳位圖（40 腳）](docs/ja2-pinout.svg)
+
 | 板子 A JA2 | 板子 B JA2 | |
 |---|---|---|
 | 第 18 腳（AB1） | 第 18 腳（AB1） | 訊號 `link` |

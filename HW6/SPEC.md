@@ -766,6 +766,8 @@ C:\Xilinx\SDK\2018.3\bin\xsct.bat HW6/sw/Build-Software.tcl      # usb_kbd.elf�
 腳位排法和樹莓派相同，28 根 IO 都接 PL（3.3V）。第 1、17 腳 +3.3V，第 2、4 腳 +5V，
 第 6、9、14、20、25、30、34、39 腳 GND。
 
+[JA2 完整腳位圖（40 腳）](docs/ja2-pinout.svg)
+
 | JA2 | FPGA | 用途 |
 |---|---|---|
 | 18 | AB1（`GPIO_24`） | `link`：兩塊板子的第 18 腳互接 |
