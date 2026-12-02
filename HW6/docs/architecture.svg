@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 520" width="820" height="520" role="img" aria-label="HW6 雙板對打架構圖：每塊板子上排是視訊路徑（像素致能、視訊時序、畫面合成、HDMI 輸出級）；下排是本板玩家的輸入交給 HW_6_link，和另一塊板子經單線交換輸入，兩方輸入都到了才發 game_tick 讓 HW_6_game 執行一幀；兩塊板子都跑遊戲，結果逐幀相同">
+  <style>
+    .box { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+    .reuse { fill: #dafbe1; stroke: #1a7f37; stroke-width: 1.2; }
+    .new { fill: #fbefff; stroke: #8250df; stroke-width: 1.2; }
+    .out { fill: #fff1e5; stroke: #bc4c00; stroke-width: 1.2; }
+    .wire { fill: none; stroke: #cf222e; stroke-width: 2.2; }
+    .t { font: 600 14px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #1f2328; text-anchor: middle; }
+    .s { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; text-anchor: middle; }
+    .l { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; }
+    .h { font: 600 13px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; }
+    .w { font: 600 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #cf222e; text-anchor: middle; }
+    .e { fill: none; stroke: #59636e; stroke-width: 1.4; }
+    .ah { fill: #59636e; }
+    @media (prefers-color-scheme: dark) {
+      .box { fill: #161b22; stroke: #3d444d; }
+      .reuse { fill: #04260f; stroke: #3fb950; }
+      .new { fill: #271052; stroke: #ab7df8; }
+      .out { fill: #3d1d00; stroke: #db6d28; }
+      .wire { stroke: #ff7b72; }
+      .w { fill: #ff7b72; }
+      .t { fill: #e6edf3; }
+      .s, .l, .h { fill: #9198a1; }
+      .e { stroke: #9198a1; }
+      .ah { fill: #9198a1; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <!-- 一塊板子的 PL（兩塊相同，SW1 決定角色） -->
+  <rect class="box" x="10" y="10" width="800" height="380" rx="10"/>
+  <text class="h" x="24" y="32">每塊板子的 PL（HW_6_pong，兩塊燒同一份 bitstream）</text>
+
+  <!-- 上排：視訊路徑 -->
+  <rect class="reuse" x="30" y="50" width="120" height="56" rx="6"/>
+  <text class="t" x="90" y="74">① 像素致能</text><text class="s" x="90" y="94">pix_ce 25 MHz</text>
+  <rect class="reuse" x="180" y="50" width="150" height="56" rx="6"/>
+  <text class="t" x="255" y="74">② HW_6_timing</text><text class="s" x="255" y="94">640×480@60</text>
+  <rect class="reuse" x="400" y="50" width="170" height="56" rx="6"/>
+  <text class="t" x="485" y="74">⑦ 畫面合成</text><text class="s" x="485" y="94">中線：灰 已連線・紅 沒有</text>
+  <rect class="reuse" x="610" y="50" width="180" height="56" rx="6"/>
+  <text class="t" x="700" y="74">⑧ HDMI 輸出級</text><text class="s" x="700" y="94">YCbCr 4:2:2・I2C 設定</text>
+  <line class="e" x1="150" y1="78" x2="178" y2="78" marker-end="url(#a)"/>
+  <line class="e" x1="330" y1="78" x2="398" y2="78" marker-end="url(#a)"/>
+  <text class="s" x="364" y="68">座標・同步</text>
+  <line class="e" x1="570" y1="78" x2="608" y2="78" marker-end="url(#a)"/>
+
+  <rect class="out" x="610" y="130" width="180" height="40" rx="6"/>
+  <text class="t" x="700" y="155">ADV7511 → 螢幕</text>
+  <line class="e" x1="700" y1="106" x2="700" y2="128" marker-end="url(#a)"/>
+
+  <!-- frame_tick -->
+  <line class="e" x1="310" y1="106" x2="310" y2="208" marker-end="url(#a)"/>
+  <text class="l" x="318" y="160">frame_tick</text>
+
+  <!-- 中排 -->
+  <rect class="reuse" x="30" y="210" width="210" height="70" rx="6"/>
+  <text class="t" x="135" y="234">③⑪ 本板玩家</text>
+  <text class="s" x="135" y="254">W/S、↑/↓、BTNU/BTND：上下</text>
+  <text class="s" x="135" y="270">D、←、BTNL/BTNR：發球</text>
+
+  <rect class="new" x="290" y="300" width="300" height="76" rx="6"/>
+  <text class="t" x="440" y="324">⑫ HW_6_link ＋ HW_6_serial</text>
+  <text class="s" x="440" y="344">SW0 啟用後，與對方交換最近 8 幀</text>
+  <text class="s" x="440" y="362">兩方輸入都到了才發 game_tick</text>
+
+  <rect class="reuse" x="400" y="200" width="190" height="70" rx="6"/>
+  <text class="t" x="495" y="224">④⑤⑥ HW_6_game</text>
+  <text class="s" x="495" y="244">同 HW5，兩塊都跑</text>
+  <text class="s" x="495" y="260">兩塊的結果逐幀相同</text>
+
+  <rect class="reuse" x="650" y="200" width="150" height="70" rx="6"/>
+  <text class="t" x="725" y="224">⑨ LED</text>
+  <text class="s" x="725" y="244">LD3 左方・LD4 連線</text>
+  <text class="s" x="725" y="260">LD5 錯誤</text>
+
+  <!-- 箭頭 -->
+  <path class="e" d="M135,280 V338 H288" marker-end="url(#a)"/>
+  <text class="l" x="146" y="330">本板的輸入</text>
+  <path class="e" d="M440,300 V272" marker-end="url(#a)"/>
+  <text class="l" x="448" y="290">game_tick、左右方輸入</text>
+  <path class="e" d="M310,106 V250 H398" marker-end="url(#a)"/>
+  <text class="l" x="318" y="160">frame_tick</text>
+  <path class="e" d="M310,250 V298" marker-end="url(#a)"/>
+  <line class="e" x1="495" y1="200" x2="495" y2="108" marker-end="url(#a)"/>
+  <text class="l" x="503" y="160">物件座標、分數</text>
+  <line class="e" x1="590" y1="235" x2="648" y2="235" marker-end="url(#a)"/>
+
+  <!-- 板外 -->
+  <rect class="out" x="30" y="410" width="250" height="90" rx="6"/>
+  <text class="t" x="155" y="434">PS：USB 鍵盤（同 HW5）</text>
+  <text class="s" x="155" y="456">J2 → GL850A hub → USB0</text>
+  <text class="s" x="155" y="476">AXI GPIO kbd[7:0] → ③</text>
+  <line class="e" x1="80" y1="408" x2="80" y2="282" marker-end="url(#a)"/>
+
+  <rect class="out" x="420" y="410" width="370" height="90" rx="6"/>
+  <text class="t" x="605" y="434">另一塊 EGO-XZ7（另一方，電路相同）</text>
+  <text class="s" x="605" y="456">JA2-18（AB1）↔ JA2-18、JA2-20 GND ↔ GND</text>
+  <text class="s" x="605" y="476">開汲極：只拉低或放開，高電位靠兩邊的內部上拉</text>
+  <path class="wire" d="M490,376 V408"/>
+  <text class="w" x="462" y="398">link</text>
+</svg>
