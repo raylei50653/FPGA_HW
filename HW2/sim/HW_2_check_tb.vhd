@@ -1,7 +1,7 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
--- HW2_a 自我檢查測試檔（看波形用 HW_2_a_tb）：run all 後印出 PASS / FAIL
+-- HW2 自我檢查測試檔（看波形用 HW_2_tb）：run all 後印出 PASS / FAIL
 --   以小參數模擬：MAX = 8、每階 3 個 PWM 週期
 --   每 MAX 個 clk 為一個 PWM 週期，逐週期檢查：
 --     1. LED 在週期開頭連續亮 h 個 clk，其餘暗（單一脈波、無毛刺）
@@ -9,10 +9,10 @@ use IEEE.STD_LOGIC_1164.ALL;
 --        （HW1 在週期開頭鎖存上限，整體延後一個 PWM 週期）
 --     3. LED_ACTIVE_LOW 版本輸出恰為反相
 --   最後中途 reset，確認 LED 熄滅並從最暗重新開始
-entity HW_2_a_check_tb is
-end HW_2_a_check_tb;
+entity HW_2_check_tb is
+end HW_2_check_tb;
 
-architecture sim of HW_2_a_check_tb is
+architecture sim of HW_2_check_tb is
 
     constant T            : time     := 10 ns;
     constant MAX          : positive := 8;
@@ -43,7 +43,7 @@ begin
 
     clk <= not clk after T / 2 when not done;
 
-    dut : entity work.HW_2_a
+    dut : entity work.HW_2
         generic map (
             CLK_FREQ_HZ => CLK_FREQ_HZ,
             MAX         => MAX,
@@ -51,7 +51,7 @@ begin
         )
         port map (clk => clk, reset => reset, led => led);
 
-    dut_n : entity work.HW_2_a
+    dut_n : entity work.HW_2
         generic map (
             CLK_FREQ_HZ    => CLK_FREQ_HZ,
             MAX            => MAX,
@@ -130,9 +130,9 @@ begin
         run_from_reset(2 * MAX * STEP_PERIODS, "restart");
 
         if errors = 0 then
-            report "HW_2_a_check_tb PASS";
+            report "HW_2_check_tb PASS";
         else
-            report "HW_2_a_check_tb FAIL: " & integer'image(errors) & " error(s)" severity error;
+            report "HW_2_check_tb FAIL: " & integer'image(errors) & " error(s)" severity error;
         end if;
         done <= true;
         wait;

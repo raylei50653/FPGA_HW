@@ -2,7 +2,7 @@ library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 
--- HW1 雙計數器改為 PWM（由 HW_2_a 實例化，規格見 HW2_a/SPEC.md §5）
+-- HW1 雙計數器改為 PWM（由 HW_2 實例化，規格見 HW2/SPEC.md §5）
 --   count1 數滿 upbnd1 個 clk（亮）→ count2 數滿 upbnd2 個 clk（暗）→ 重複
 --   upbnd1 / upbnd2 在每個 PWM 週期開頭鎖存，週期內亮暗長度不變
 entity HW_1_pwm is
