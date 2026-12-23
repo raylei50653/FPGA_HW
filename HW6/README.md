@@ -1,5 +1,7 @@
 # HW6 雙板對打乒乓球
 
+成果影片：[在 YouTube 觀看](https://youtu.be/nqjtZlq2E7Q)
+
 ## 用途
 
 HW5 的 HDMI 乒乓球拆到**兩塊 EGO-XZ7** 上：兩個人一人一塊板子，各看自己的螢幕、各用自己的 USB 鍵盤對打。

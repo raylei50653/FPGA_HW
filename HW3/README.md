@@ -1,5 +1,7 @@
 # HW3 VGA 掃描：RGB 色塊與旋轉 3D 多面體
 
+成果影片：[在 YouTube 觀看](https://youtu.be/mcsTjfCnu-A)
+
 ## 用途
 
 以 VGA 掃描時序（640×480@60）顯示圖形，按 BTNU 切換兩個模式。EGO-XZ7 沒有 VGA 接頭，畫面從 HDMI 輸出

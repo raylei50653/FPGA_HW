@@ -1,5 +1,7 @@
 # HW5 HDMI 乒乓球
 
+成果影片：[在 YouTube 觀看](https://youtu.be/L0rkgwjnV50)
+
 ## 用途
 
 HW4 的雙人乒乓球搬到螢幕上：畫面從板上的 HDMI 輸出（640×480@60），經典 Pong 的玩法，**用 USB 鍵盤控制**。

@@ -1,5 +1,7 @@
 # HW4 LED 乒乓球
 
+成果影片：[在 YouTube 觀看](https://youtube.com/shorts/p5TsoXxbZS0)
+
 ## 用途
 
 8 顆 LED 是球桌、BTNL / BTNR 是左右球拍的雙人乒乓球。一顆亮著的 LED 代表球，在 LD7（左）與

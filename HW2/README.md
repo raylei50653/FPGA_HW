@@ -1,5 +1,7 @@
 # HW2 8 顆 LED 呼吸燈（作業版：[HW2_a](../HW2_a/README.md)）
 
+成果影片：[在 YouTube 觀看](https://youtu.be/cXtD-yu5VEk)
+
 ## 用途
 
 以 PWM 驅動板上 8 顆 LED，亮度依固定週期平滑地「漸亮 → 漸暗」循環。三顆按鈕切換模式
