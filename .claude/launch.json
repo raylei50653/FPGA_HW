@@ -1,0 +1,16 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hw3-preview",
+      "runtimeExecutable": "wsl",
+      "runtimeArgs": [
+        "python3",
+        "/mnt/c/Users/Ray Lei/AppData/Local/Temp/claude/C--SPB-Data--claude-spares-spare-Rtgtz9/4171e230-72eb-4957-a0d3-f5b5cf33154f/scratchpad/serve.py",
+        "/mnt/d/Documents/vivado_2/FPGA_HW/HW3/docs",
+        "8765"
+      ],
+      "port": 8765
+    }
+  ]
+}
