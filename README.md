@@ -14,6 +14,7 @@
 | [HW3](HW3/README.md) | <a href="https://youtu.be/mcsTjfCnu-A"><img src="https://i.ytimg.com/vi/mcsTjfCnu-A/mqdefault.jpg" width="280" alt="HW3 VGA 掃描影片"></a> | **VGA 掃描**（Lab4）<br>640×480 畫面即時算出旋轉的立方體、八面體與十二面體，從 HDMI 輸出 |
 | [HW4](HW4/README.md) | <a href="https://youtube.com/shorts/p5TsoXxbZS0"><img src="https://i.ytimg.com/vi/p5TsoXxbZS0/mqdefault.jpg" width="280" alt="HW4 LED 乒乓球影片"></a> | **LED 乒乓球**（Lab5）<br>8 顆 LED 當球桌，左右兩顆按鈕當球拍的雙人對打 |
 | [HW5](HW5/README.md) | <a href="https://youtu.be/L0rkgwjnV50"><img src="https://i.ytimg.com/vi/L0rkgwjnV50/mqdefault.jpg" width="280" alt="HW5 HDMI 乒乓球影片"></a> | **HDMI 乒乓球**（Lab6）<br>把乒乓球搬到螢幕上，用 USB 鍵盤控制球拍 |
+| [HW6](HW6/README.md) | <a href="https://youtu.be/nqjtZlq2E7Q"><img src="https://i.ytimg.com/vi/nqjtZlq2E7Q/mqdefault.jpg" width="280" alt="HW6 雙板對打乒乓球影片"></a> | **雙板對打乒乓球**（Lab7）<br>兩塊板子只接一條訊號線和一條地線，兩人各用自己的螢幕與鍵盤對打同一局 |
 
 ## 目錄結構
 
