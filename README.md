@@ -4,6 +4,17 @@
 `D:\Documents\vivado_2\project_1`（Vivado 2018.3）是持續匯入的來源；
 每次在舊專案修改檔案後，執行對應作業的匯入腳本，再檢查與提交 Git 變更。
 
+## 成果影片
+
+在 EGO-XZ7 開發板上的實際操作，點縮圖到 YouTube 觀看。影片標題用的是課程的 Lab 編號，比作業編號多 1。
+
+| 作業 | 影片 | 內容 |
+|---|---|---|
+| [HW2](HW2/README.md) | <a href="https://youtu.be/cXtD-yu5VEk"><img src="https://i.ytimg.com/vi/cXtD-yu5VEk/mqdefault.jpg" width="280" alt="HW2 呼吸燈影片"></a> | **呼吸燈**（Lab3）<br>PWM 控制 8 顆 LED 漸亮漸暗，用按鈕切換同步呼吸與流水 |
+| [HW3](HW3/README.md) | <a href="https://youtu.be/mcsTjfCnu-A"><img src="https://i.ytimg.com/vi/mcsTjfCnu-A/mqdefault.jpg" width="280" alt="HW3 VGA 掃描影片"></a> | **VGA 掃描**（Lab4）<br>640×480 畫面即時算出旋轉的立方體、八面體與十二面體，從 HDMI 輸出 |
+| [HW4](HW4/README.md) | <a href="https://youtube.com/shorts/p5TsoXxbZS0"><img src="https://i.ytimg.com/vi/p5TsoXxbZS0/mqdefault.jpg" width="280" alt="HW4 LED 乒乓球影片"></a> | **LED 乒乓球**（Lab5）<br>8 顆 LED 當球桌，左右兩顆按鈕當球拍的雙人對打 |
+| [HW5](HW5/README.md) | <a href="https://youtu.be/L0rkgwjnV50"><img src="https://i.ytimg.com/vi/L0rkgwjnV50/mqdefault.jpg" width="280" alt="HW5 HDMI 乒乓球影片"></a> | **HDMI 乒乓球**（Lab6）<br>把乒乓球搬到螢幕上，用 USB 鍵盤控制球拍 |
+
 ## 目錄結構
 
 ```text
