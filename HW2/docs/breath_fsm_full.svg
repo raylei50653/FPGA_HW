@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 475" width="1000" height="475" role="img" aria-label="亮度狀態機的完整轉移條件，包含 hold_sel 與 breath_en">
+  <style>
+    .box { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+    .reuse { fill: #dafbe1; stroke: #1a7f37; stroke-width: 1.2; }
+    .new { fill: #fbefff; stroke: #8250df; stroke-width: 1.2; }
+    .blue { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.2; }
+    .out { fill: #fff1e5; stroke: #bc4c00; stroke-width: 1.2; }
+    .off { fill: #ffffff; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .grp { fill: none; stroke: #8c959f; stroke-width: 1; stroke-dasharray: 4 4; }
+    .t { font: 600 14px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #1f2328; text-anchor: middle; }
+    .s { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; text-anchor: middle; }
+    .l { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; }
+    .r { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; text-anchor: end; }
+    .e { fill: none; stroke: #59636e; stroke-width: 1.4; }
+    .d { fill: none; stroke: #59636e; stroke-width: 1.4; stroke-dasharray: 5 4; }
+    .ah { fill: #59636e; }
+    .bg { fill: #ffffff; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="blue" x="60" y="60" width="220" height="80" rx="6"/>
+  <text class="t" x="170" y="96">UP</text>
+  <text class="s" x="170" y="115">DDA 進位時 level + 1</text>
+  <rect class="new" x="720" y="60" width="220" height="80" rx="6"/>
+  <text class="t" x="830" y="96">HOLD_TOP</text>
+  <text class="s" x="830" y="115">level 保持最大</text>
+  <rect class="blue" x="720" y="370" width="220" height="80" rx="6"/>
+  <text class="t" x="830" y="406">DOWN</text>
+  <text class="s" x="830" y="425">DDA 進位時 level − 1</text>
+  <rect class="box" x="60" y="370" width="220" height="80" rx="6"/>
+  <text class="t" x="170" y="406">HOLD_BOTTOM</text>
+  <text class="s" x="170" y="425">level 保持 0</text>
+  <path class="e" d="M170,20 L170,60" marker-end="url(#a)"/>
+  <text class="l" x="178" y="38">reset</text>
+  <path class="e" d="M280,85 L720,85" marker-end="url(#a)"/>
+  <text class="s" x="500" y="62">level = 2^N−1</text>
+  <text class="s" x="500" y="79">且（TOP_LEN &gt; 0 或 breath_en = 0）</text>
+  <path class="e" d="M900,140 L900,370" marker-end="url(#a)"/>
+  <text class="l" x="908" y="248">停留 TOP_LEN</text>
+  <text class="l" x="908" y="265">週期且</text>
+  <text class="l" x="908" y="282">breath_en = 1</text>
+  <path class="e" d="M770,370 L770,140" marker-end="url(#a)"/>
+  <text class="r" x="762" y="205">breath_en = 0</text>
+  <text class="r" x="762" y="222">且 level = 2^N−1</text>
+  <path class="e" d="M720,425 L280,425" marker-end="url(#a)"/>
+  <text class="s" x="500" y="418">level = 0</text>
+  <path class="e" d="M110,370 L110,140" marker-end="url(#a)"/>
+  <text class="r" x="102" y="243">停留 HB</text>
+  <text class="r" x="102" y="260">週期，</text>
+  <text class="r" x="102" y="277">鎖存</text>
+  <text class="r" x="102" y="294">hold_sel</text>
+  <path class="e" d="M210,370 L210,140" marker-end="url(#a)"/>
+  <text class="l" x="218" y="290">breath_en = 0</text>
+  <path class="e" d="M262,140 L735,370" marker-end="url(#a)"/>
+  <path class="e" d="M720,395 L236,140" marker-end="url(#a)"/>
+  <text class="l" x="545" y="222">level = 2^N−1</text>
+  <text class="l" x="545" y="239">且 TOP_LEN = 0</text>
+  <text class="l" x="545" y="256">且 breath_en = 1</text>
+  <text class="l" x="330" y="318">level = 0 且 HB = 0，鎖存 hold_sel</text>
+  <text class="l" x="330" y="335">或 breath_en = 0 且 level &lt; 2^N−1</text>
+</svg>

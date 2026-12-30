@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 190" width="860" height="190" role="img" aria-label="亮度狀態機：漸亮、最亮停留、漸暗、最暗停留，循環">
+  <style>
+    .box { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+    .reuse { fill: #dafbe1; stroke: #1a7f37; stroke-width: 1.2; }
+    .new { fill: #fbefff; stroke: #8250df; stroke-width: 1.2; }
+    .blue { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.2; }
+    .out { fill: #fff1e5; stroke: #bc4c00; stroke-width: 1.2; }
+    .off { fill: #ffffff; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .grp { fill: none; stroke: #8c959f; stroke-width: 1; stroke-dasharray: 4 4; }
+    .t { font: 600 14px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #1f2328; text-anchor: middle; }
+    .s { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; text-anchor: middle; }
+    .l { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; }
+    .r { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; text-anchor: end; }
+    .e { fill: none; stroke: #59636e; stroke-width: 1.4; }
+    .d { fill: none; stroke: #59636e; stroke-width: 1.4; stroke-dasharray: 5 4; }
+    .ah { fill: #59636e; }
+    .bg { fill: #ffffff; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="blue" x="70" y="50" width="130" height="60" rx="6"/>
+  <text class="t" x="135" y="76">UP</text>
+  <text class="s" x="135" y="95">漸亮</text>
+  <rect class="new" x="270" y="50" width="130" height="60" rx="6"/>
+  <text class="t" x="335" y="76">HOLD_TOP</text>
+  <text class="s" x="335" y="95">最亮停留</text>
+  <rect class="blue" x="470" y="50" width="130" height="60" rx="6"/>
+  <text class="t" x="535" y="76">DOWN</text>
+  <text class="s" x="535" y="95">漸暗</text>
+  <rect class="box" x="670" y="50" width="130" height="60" rx="6"/>
+  <text class="t" x="735" y="76">HOLD_BOTTOM</text>
+  <text class="s" x="735" y="95">最暗停留</text>
+  <path class="e" d="M200,80 L270,80" marker-end="url(#a)"/>
+  <text class="s" x="235" y="72">到最亮</text>
+  <path class="e" d="M400,80 L470,80" marker-end="url(#a)"/>
+  <text class="s" x="435" y="72">時間到</text>
+  <path class="e" d="M600,80 L670,80" marker-end="url(#a)"/>
+  <text class="s" x="635" y="72">到最暗</text>
+  <path class="e" d="M735,110 L735,155 L135,155 L135,110" marker-end="url(#a)"/>
+  <text class="s" x="435" y="148">時間到，開始下一個呼吸週期</text>
+  <path class="e" d="M20,80 L70,80" marker-end="url(#a)"/>
+  <text class="s" x="42" y="72">reset</text>
+</svg>

@@ -1,20 +1,33 @@
 # HW5 HDMI 乒乓球規格
 
-玩法與上板步驟見 [README](README.md)。
+玩法與上板步驟見 [README](README.md)。這份只寫要做到什麼、規則與參數、怎麼驗收，作法在子文件：
 
-## 1. 目標
+- [遊戲與畫面](docs/game.md)：座標、判定式、每幀更新、畫面合成
+- [USB 鍵盤](docs/usb-keyboard.md)：PS 程式、USB 列舉、block design
+- [實作與驗證](docs/implementation.md)：介面、LED、輸入處理、測試項目、實作結果
 
-把 HW4 的雙人乒乓球搬到螢幕上，從 [HDMI](https://zh.wikipedia.org/zh-tw/HDMI) 輸出 640×480@60，用 USB 鍵盤控制。
+## 1. 需求
 
-- 目標板：EGO-XZ7（`xc7z020clg484-1`，100 MHz）
+| 編號 | 需求 |
+|---|---|
+| R1 | 從 [HDMI](https://zh.wikipedia.org/zh-tw/HDMI) 輸出 640×480@60 的 [Pong](https://zh.wikipedia.org/zh-tw/乓) 畫面，不撕裂、沒有色邊 |
+| R2 | 兩人共用一把 USB 鍵盤控制球拍與發球，插 J2 任一孔都能用 |
+| R3 | 球碰牆反彈，碰球拍依位置決定角度，再快也不會穿過球拍 |
+| R4 | 每回擊 2 次加速，有上限；起始球速由 SW0 選擇 |
+| R5 | 球越過邊界對方得 1 分，得分方發下一球，先到 5 分獲勝 |
+| R6 | 分數顯示在畫面與 LED 上，得分時 1 Hz 閃爍 |
+
+條件：
+
+- 目標板 EGO-XZ7（`xc7z020clg484-1`，100 MHz）
 - Top 模組 `HW_5` = PS（讀鍵盤）+ PL 部分 `HW_5_pong`（遊戲與畫面）
-- 測試檔 `HW_5_tb`（整體）、`HW_5_game_tb`（遊戲規則），VHDL 2008
 - 不用 [framebuffer](https://zh.wikipedia.org/zh-tw/幀緩衝器)：每個像素直接和球、球拍、牆、數字這些矩形比對
-- 遊戲每幀只更新一次，而且在[垂直遮沒](https://zh.wikipedia.org/zh-tw/垂直空白間隙)期間，所以畫面不會撕裂
+- 遊戲每幀只在[垂直遮沒](https://zh.wikipedia.org/zh-tw/垂直空白間隙)期間更新一次
+- 沿用 HW3 的視訊時序與 HDMI 輸出級、HW4 的按鈕介面
 
 ## 2. 架構
 
-![HW5 架構圖](docs/architecture.svg)
+![HW5 架構圖](docs/architecture.png)
 
 上排是視訊路徑，下排是遊戲路徑，兩者只透過物件座標相連。
 
@@ -72,7 +85,7 @@
 
 ## 4. 畫面配置
 
-![HW5 畫面配置](docs/screen.svg)
+![HW5 畫面配置](docs/screen.png)
 
 ### 4.1 座標與物件
 
@@ -108,15 +121,7 @@
 
 每個數字 32 × 56 像素，筆畫粗 8 像素，用 7 個矩形組成，不需要字型 ROM：
 
-```text
-          X   X+8      X+24  X+32
-      Y   ┌───────a────────┐
-          f                b
-    Y+24  ├───────g────────┤
-          e                c
-    Y+48  ├───────d────────┤
-    Y+56  └────────────────┘
-```
+![七段數字](docs/digit.png)
 
 得分方的數字在 POINT、OVER 時閃爍。
 
@@ -143,7 +148,7 @@ HDMI [4:2:2](https://zh.wikipedia.org/zh-tw/色度抽樣) 每兩個像素共用�
 
 ### 5.4 擊球判定
 
-![擊球判定](docs/hit_zone.svg)
+![擊球判定](docs/hit_zone.png)
 
 看的是球這一幀有沒有**穿過球拍的擊球面**，而不是有沒有重疊，這樣球速再快也不會穿過球拍。以左球拍為例：
 
@@ -174,7 +179,7 @@ HDMI [4:2:2](https://zh.wikipedia.org/zh-tw/色度抽樣) 每兩個像素共用�
 
 ## 6. 狀態機
 
-![HW5 狀態機](docs/fsm.svg)
+![HW5 狀態機](docs/fsm.png)
 
 | 狀態 | 畫面 | 下一個狀態 |
 |---|---|---|
@@ -185,49 +190,18 @@ HDMI [4:2:2](https://zh.wikipedia.org/zh-tw/色度抽樣) 每兩個像素共用�
 
 ## 7. 每幀更新（`HW_5_game`）
 
-### 7.1 更新時機
+遊戲狀態只在每幀最後一條可視行畫完後（`frame_tick`）更新一次，所以整幀畫面看到的座標都相同。
+按鍵先記下來，等下一個 `frame_tick` 才處理。同一幀裡擊中優先於失分。
 
-`frame_tick` 在每幀最後一條可視行畫完後出現。遊戲狀態只在這時改變，之後整幀畫面看到的座標都相同。
-
-發球鍵可能在任何時候按下，所以先記下來，等下一個 `frame_tick` 再處理。
-
-### 7.2 判斷
-
-一個組合邏輯 process 依目前狀態算出這一幀發生哪件事：
-
-| 事件 | 條件 |
-|---|---|
-| `serve` | SERVE，且發球方按下 |
-| `hit` | PLAY，且擊中球 |
-| `lose` | PLAY，沒擊中且球出界 |
-| `move` | PLAY，以上都沒發生 |
-| `again` | OVER，且任一方按下 |
-
-擊中優先於失分。
-
-### 7.3 暫存器
-
-每個暫存器一個 process，依上表的事件更新：
-
-| 暫存器 | 更新 |
-|---|---|
-| `ball_x`、`ball_y` | SERVE 時跟著球拍；`move`、`hit` 時移動 |
-| `to_left` | `serve` 往對方；`hit` 反向 |
-| `spd`、`hits` | `serve` 重設；`hit` 計次並加速 |
-| `vy` | `serve` 隨機；`hit` 依位置；撞牆反向 |
-| `score_l`、`score_r`、`server` | `lose` 時得分方加 1 並成為發球方 |
-| `pad_l_y`、`pad_r_y` | 每幀依按鍵移動，與狀態無關 |
+§7.1 ~ §7.3 的事件判斷與暫存器見 [docs/game.md](docs/game.md#7-每幀更新hw_5_game)。
 
 ## 8. 畫面合成（⑦）
 
-分兩級管線：
-
-1. 每個物件各自判斷有沒有蓋到這個像素。
-2. 依 §4.2 的順序選顏色，遮沒期間輸出黑色。
+每個像素先判斷蓋到哪些物件，再依 §4.2 的順序選顏色，不存畫面。兩級管線的內容見 [docs/game.md](docs/game.md#8-畫面合成)。
 
 ## 9. 時序與 HDMI 輸出（①②⑧）
 
-沿用 HW3，見 HW3 SPEC §4 與 §6.5。
+沿用 HW3，見 [HW3 SPEC](../HW3/SPEC.md) §4 與 [HDMI 細節](../HW3/docs/hdmi.md)。
 
 ## 10. LED（⑨）
 
@@ -251,39 +225,20 @@ HDMI [4:2:2](https://zh.wikipedia.org/zh-tw/色度抽樣) 每兩個像素共用�
 
 ## 11. 按鍵、按鈕與開關（③）
 
-### 11.1 操作
+操作見 [README](README.md#怎麼玩)。
 
-見 [README](README.md#怎麼玩)。
+- 發球鍵取按下的瞬間，按住不會連發。上下鍵看是否按住。
+- 按鈕去彈跳 20 ms。鍵盤不用，因為 USB 傳來的狀態已經很乾淨。
 
-### 11.2 訊號處理
-
-- **鍵盤**：兩級同步。發球鍵取按下的瞬間，上下鍵看是否按住。USB 傳來的狀態已經很乾淨，不用去彈跳。
-- **按鈕**：兩級同步加去彈跳，和鍵盤的發球鍵合併。
-- **SW0**：兩級同步。
+訊號處理見[實作細節 §11.2](docs/implementation.md#112-pl-端的輸入處理)。
 
 ## 12. USB 鍵盤（PS）
 
-### 12.1 為什麼要用 PS
-
 USB 接頭 J2 接在 Zynq 的 PS 端，PL 碰不到。所以在 PS 跑一個裸機程式當 USB host，再把按鍵狀態寫給 PL：
 
-```text
-USB 鍵盤 ─► J2 ─► GL850A hub ─► USB3320 PHY ─► PS USB0 ─► usb_kbd 程式 ─► AXI GPIO ─► kbd[7:0] ─► HW_5_pong
-```
+![USB 鍵盤的路徑](docs/usb_path.png)
 
-J2 的 4 個孔後面是板上的 [hub](https://zh.wikipedia.org/zh-tw/USB集線器) 晶片，手冊沒有寫。鍵盤插哪個孔都可以。
-
-### 12.2 Block design `HW_5_ps`
-
-| 元件 | 設定 |
-|---|---|
-| PS7 | EGO-XZ7 preset，另外開 M_AXI_GP0 與 MIO GPIO（MIO 46 用來重設 USB PHY） |
-| `kbd_gpio` | AXI GPIO，8 bit 輸出，位址 `0x4120_0000` |
-| 時脈 | AXI 直接用 PL 的 100 MHz，所以 `kbd` 不用跨時脈域 |
-
-### 12.3 `kbd[7:0]`
-
-| bit | 按鍵 | 用途 |
+| `kbd` 的 bit | 按鍵 | 用途 |
 |---|---|---|
 | 0、1 | W、S | 左球拍上、下 |
 | 2 | D | 左方發球 |
@@ -292,47 +247,31 @@ J2 的 4 個孔後面是板上的 [hub](https://zh.wikipedia.org/zh-tw/USB集線
 | 6 | — | 鍵盤已連線 |
 | 7 | — | PS 心跳 |
 
-bit 0 ~ 5 按住時為 1。要換按鍵，改 `sw/usb_kbd/src/main.c` 的 `KEY_*`。
+- bit 0 ~ 5 按住時為 1。要換按鍵，改 `sw/usb_kbd/src/main.c` 的 `KEY_*`。
+- J2 的 4 個孔後面是板上的 [hub](https://zh.wikipedia.org/zh-tw/USB集線器) 晶片，鍵盤插哪個孔都可以。
+- 只支援一層 hub，所以**有內建 USB 孔的鍵盤不能用**；同時最多 6 個鍵。
+- PS 沒開機時 `kbd` 一直是 0，畫面正常，仍可用 BTNL / BTNR 發球。
 
-### 12.4 USB host 程式（`usbh.c`）
-
-Xilinx 的裸機驅動只支援 device 模式，所以直接操作控制器（相容 [EHCI](https://en.wikipedia.org/wiki/Host_controller_interface_%28USB,_Firewire%29)），只做「讀一把鍵盤」需要的功能：
-
-1. 重設 PHY 與控制器，打開 J2 的 5V。
-2. 列舉 hub，打開每個埠的電源，找到插著鍵盤的埠。
-3. 設定鍵盤為 boot protocol，每 8 ms 詢問一次按鍵。
-4. 鍵盤拔掉時清除按鍵，重新掃描。
-
-限制：只支援一層 hub，所以**有內建 USB 孔的鍵盤不能用**；同時最多 6 個鍵。
-
-鍵盤是低速裝置，經過高速 hub 時中斷傳輸一定要放在 periodic schedule。細節見 `usbh.c` 開頭的註解。
-
-### 12.5 建置與開機
-
-見 [README](README.md#上板)。PS 沒開機時 `kbd` 一直是 0，畫面正常，仍可用 BTNL / BTNR 發球。
+§12.1 ~ §12.5 的 block design、USB 列舉流程與建置步驟見 [docs/usb-keyboard.md](docs/usb-keyboard.md)。
 
 ## 13. Reset
 
 BTNC 只重設 PL：比分歸零、左方發球、球拍置中，HDMI 重新設定。PS 程式與鍵盤不受影響。
 
-## 14. 驗證
+## 14. 驗收
 
-用 xsim 2018.3。完整掃一幀要 168 萬個 clk，所以分成兩個測試檔，結束時都印出 PASS / FAIL。
+用 xsim 2018.3，兩個測試檔全部符合才印出 PASS。`HW_5_game_tb` 自動對打 30000 幀，逐幀和參考模型比對；`HW_5_tb` 跑 3 幀完整畫面。
 
-### 14.1 `HW_5_game_tb`（遊戲規則）
+| 需求 | 測試檔 | 怎麼確認 |
+|---|---|---|
+| R1 | `HW_5_tb` | 每個像素等於參考畫面；同步時序、[YCbCr](https://zh.wikipedia.org/zh-tw/YCbCr)、像素時脈、ADV7511 設定；遊戲狀態只在遮沒期間改變 |
+| R2 | `HW_5_tb`、上板 | 模擬由測試檔給 `kbd`；USB 列舉與實際按鍵以上板確認 |
+| R3 | `HW_5_game_tb` | 8 段反彈位置、撞牆、最高球速時擊球都發生過且正確 |
+| R4 | `HW_5_game_tb` | 起始球速、加速與上限 |
+| R5 | `HW_5_game_tb` | 左右失分、發球方、勝負與重新開局 |
+| R6 | 兩者 | 數字、LED 長條與閃爍時間 |
 
-不掃畫面，每 4 個 clk 就算一幀。測試檔內有一份參考模型，自動對打 30000 幀，每一幀都比對球、球拍、比分與狀態。
-最後確認 8 段反彈位置、撞牆、加速到上限、左右失分、分出勝負與重新開局都發生過。
-
-### 14.2 `HW_5_tb`（整體）
-
-跑約 3 幀完整畫面：
-
-- **畫面**：每個像素都和測試檔自己畫的參考畫面相同，遊戲狀態只在遮沒期間改變。
-- **HDMI**：同步時序、[YCbCr](https://zh.wikipedia.org/zh-tw/YCbCr) 輸出、像素時脈、ADV7511 的設定。
-- **輸入**：按住 W 移動球拍、BTNL 發球、LED 狀態。
-
-PS 不模擬，由測試檔直接給 `kbd`。
+§14.1、§14.2 的詳細項目見[實作與驗證](docs/implementation.md#14-驗證計畫)。
 
 ## 15. 腳位（EGO-XZ7）
 

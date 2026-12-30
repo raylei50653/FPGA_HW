@@ -4,7 +4,7 @@
 
 用 [PWM](https://zh.wikipedia.org/zh-tw/脈衝寬度調變) 讓 8 顆 LED 平滑地漸亮、漸暗，約 2 秒一個循環。按鈕可以切換同步呼吸或流水、最亮時停多久，以及呼吸或恆亮。
 
-設計細節見 [SPEC.md](SPEC.md)。照課堂白板架構做的單色版本在 [HW2_a](../HW2_a/README.md)。
+需求與規則見 [SPEC.md](SPEC.md)，電路作法見[設計細節](docs/design.md)。照課堂白板架構做的單色版本在 [HW2_a](../HW2_a/README.md)。
 
 ## 操作
 
@@ -17,7 +17,7 @@
 
 ## 架構
 
-![HW2 架構圖](docs/architecture.svg)
+![HW2 架構圖](docs/architecture.png)
 
 亮度 [FSM](https://zh.wikipedia.org/zh-tw/有限狀態機) 產生一條呼吸波形，存進歷史 RAM。8 顆 LED 各自讀出不同時間點的值，經 [Gamma 校正](https://zh.wikipedia.org/zh-tw/伽瑪校正)後變成 PWM。
 同步模式時 8 顆讀同一筆；流水模式時相鄰兩顆差 1/8 個週期，亮光就會流動。
@@ -34,4 +34,18 @@
 
 模擬時在 Tcl Console 執行 `run all`，約 2.61 ms 後印出 PASS / FAIL。
 
-> **不要對 HW2 執行 `import`。** 舊專案裡的 `HW_2.vhd` 是改版前的 RGB 版，會蓋掉這裡的檔案。
+專案建在 `vivado/HW2/HW2.xpr`，已存在時不要重複執行 `create`。
+
+> **不要對 HW2 執行 `import`。** 舊專案（`project_1`、`project_2`）裡的 `HW_2.vhd` 是改版前的 RGB 版，會蓋掉這裡的檔案。
+
+自己在 Vivado 加檔案時，要把 `HW_2_tb.vhd` 的 File Type 設為 VHDL 2008（Source File Properties → Type），否則無法編譯。
+
+## 檔案
+
+| 路徑 | 內容 |
+|---|---|
+| `src/HW_2.vhd` | 設計原始碼 |
+| `sim/HW_2_tb.vhd` | 自我檢查測試檔（VHDL 2008，xsim 2018.3 已通過） |
+| `constraints/HW_2.xdc` | EGO-XZ7 腳位檔 |
+| `Create-Project.tcl` | 建立 Vivado 專案（測試檔設為 VHDL 2008、模擬時間 2700 us） |
+| `Import-FromVivado.ps1` | 從舊專案匯入，這份作業不要用 |

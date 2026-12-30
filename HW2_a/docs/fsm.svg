@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 230" width="820" height="230" role="img" aria-label="FSM1：變暗ing 與 變亮ing 兩個狀態，已最暗轉變亮，已最亮轉變暗">
+  <style>
+    .box { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+    .reuse { fill: #dafbe1; stroke: #1a7f37; stroke-width: 1.2; }
+    .new { fill: #fbefff; stroke: #8250df; stroke-width: 1.2; }
+    .blue { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.2; }
+    .out { fill: #fff1e5; stroke: #bc4c00; stroke-width: 1.2; }
+    .off { fill: #ffffff; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .grp { fill: none; stroke: #8c959f; stroke-width: 1; stroke-dasharray: 4 4; }
+    .t { font: 600 14px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #1f2328; text-anchor: middle; }
+    .s { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; text-anchor: middle; }
+    .l { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; }
+    .r { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; text-anchor: end; }
+    .e { fill: none; stroke: #59636e; stroke-width: 1.4; }
+    .d { fill: none; stroke: #59636e; stroke-width: 1.4; stroke-dasharray: 5 4; }
+    .ah { fill: #59636e; }
+    .bg { fill: #ffffff; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="box" x="90" y="75" width="230" height="80" rx="6"/>
+  <text class="t" x="205" y="102">DIMMING（變暗ing）</text>
+  <text class="s" x="205" y="121">每個 step：</text>
+  <text class="s" x="205" y="140">upbnd1 −1、upbnd2 +1</text>
+  <rect class="blue" x="560" y="75" width="230" height="80" rx="6"/>
+  <text class="t" x="675" y="102">BRIGHTENING（變亮ing）</text>
+  <text class="s" x="675" y="121">每個 step：</text>
+  <text class="s" x="675" y="140">upbnd1 +1、upbnd2 −1</text>
+  <path class="e" d="M20,115 L90,115" marker-end="url(#a)"/>
+  <text class="s" x="52" y="107">reset</text>
+  <path class="e" d="M320,95 L560,95" marker-end="url(#a)"/>
+  <text class="s" x="440" y="70">已最暗</text>
+  <text class="s" x="440" y="87">upbnd1 = 0、upbnd2 = MAX</text>
+  <path class="e" d="M560,137 L320,137" marker-end="url(#a)"/>
+  <text class="s" x="440" y="156">已最亮</text>
+  <text class="s" x="440" y="173">upbnd1 = MAX、upbnd2 = 0</text>
+</svg>

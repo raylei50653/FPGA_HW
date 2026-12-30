@@ -28,21 +28,30 @@
 .\Manage-FPGA.ps1 open HW1
 ```
 
-專案會建在 `vivado/HW1/`，直接引用這裡的原始碼。`vivado/` 不納入 Git。
+專案會建在 `vivado/HW1/`，直接引用這裡的原始碼。腳本用相對於自身的路徑，從其他工作目錄也能執行。
+`vivado/`、編譯結果、紀錄、波形與 bitstream 都不納入 Git。
+
+本機也可以在上一層的 `D:\Documents\vivado_2` 用 `.\fpga.ps1` 執行同樣的指令（快速入門見那裡的 `README.md`）。
+從 GitHub 複製到其他位置時，用倉庫內的 `.\Manage-FPGA.ps1` 即可。
 
 ## 資料夾結構
 
 ```text
 HW<n>/
 ├── README.md      這份作業在做什麼、怎麼用
-├── SPEC.md        設計規格（部分作業沒有）
+├── SPEC.md        需求、規則與參數、驗收（部分作業沒有）
+├── docs/          設計與驗證的細節、圖片（PNG，原始檔為同名的 SVG）
 ├── src/           設計原始碼
 ├── sim/           測試檔
 ├── constraints/   腳位
-└── docs/          圖片
+├── Create-Project.tcl     由 Git 原始碼建立專案
+└── Import-FromVivado.ps1  從舊專案匯入
+Manage-FPGA.ps1            統一操作入口
+scripts/                   共用腳本
+vivado/                    本機產生的專案
 ```
 
-資料夾名稱後面的小寫字母（如 `HW2_a`）表示同一份作業的另一個版本。
+資料夾名稱後面的小寫字母（如 `HW2_a`）表示同一份作業的另一個版本，Top 模組與測試檔對應為 `HW_2_a`、`HW_2_a_tb`。
 
 ## 從舊專案匯入
 
@@ -52,4 +61,11 @@ HW<n>/
 .\Manage-FPGA.ps1 import HW1
 ```
 
-只複製 HDL 與 XDC。遇到同名但內容不同的檔案會停止，確定要覆蓋再加 `-Update`。
+```powershell
+git diff -- HW1
+```
+
+- 掃描舊專案的 `project_1.srcs`，只複製 HDL 與 XDC，不會修改舊專案，也不會刪除 Git 中的檔案。
+- 內容相同的檔案會略過。同名但內容不同時會停止，確定要以舊專案為準再執行 `.\Manage-FPGA.ps1 import HW1 -Update`。
+- 舊專案在其他位置時，用 `-VivadoProjectPath 'D:\path\to\project'` 指定。
+- IP、block design、器件與 Top 等設定不會同步，要另外更新建立腳本。有新的檔案類型時，也要修改共用腳本。

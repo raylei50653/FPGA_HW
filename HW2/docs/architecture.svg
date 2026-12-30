@@ -95,7 +95,7 @@
   <rect class="box" x="880" y="40" width="380" height="200" rx="6"/>
   <text class="t" x="1070" y="62">某一瞬間 8 顆 LED 的亮度</text>
 
-  <text class="b" x="896" y="99" text-anchor="start">基礎</text>
+  <text class="b" x="896" y="99" style="text-anchor:start">基礎</text>
   <text class="l" x="896" y="113">8 顆一樣</text>
   <g>
     <circle class="led" cx="1000" cy="95" r="11" fill-opacity="0.6"/>
@@ -108,7 +108,7 @@
     <circle class="led" cx="1224" cy="95" r="11" fill-opacity="0.6"/>
   </g>
 
-  <text class="b" x="896" y="154" text-anchor="start">流水 →</text>
+  <text class="b" x="896" y="154" style="text-anchor:start">流水 →</text>
   <text class="l" x="896" y="168">亮點往 LD7 走</text>
   <g>
     <circle class="led" cx="1000" cy="150" r="11" fill-opacity="1"/>
@@ -121,7 +121,7 @@
     <circle class="led" cx="1224" cy="150" r="11" fill-opacity="0.75"/>
   </g>
 
-  <text class="b" x="896" y="209" text-anchor="start">流水 ←</text>
+  <text class="b" x="896" y="209" style="text-anchor:start">流水 ←</text>
   <text class="l" x="896" y="223">亮點往 LD0 走</text>
   <g>
     <circle class="led" cx="1000" cy="205" r="11" fill-opacity="0.75"/>
@@ -212,7 +212,7 @@
   <text class="t" x="880" y="314">①⑦⑧ PWM 輸出 ×8</text>
   <polyline class="wave" points="800,410 853.3,340 853.3,410 906.7,340 906.7,410 960,340"/>
   <path class="axis" d="M800 380 H960"/>
-  <text class="l" x="958" y="374" text-anchor="end">duty</text>
+  <text class="l" x="958" y="395" text-anchor="end">duty</text>
   <text class="l" x="802" y="336">計數值</text>
   <polyline class="wave" points="800,440 822.9,440 822.9,462 853.3,462 853.3,440 876.2,440 876.2,462 906.7,462 906.7,440 929.5,440 929.5,462 960,462"/>
   <text class="l" x="802" y="478">LED</text>

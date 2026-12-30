@@ -6,7 +6,7 @@
 兩塊板子之間只接**一條訊號線和一條地線**。
 
 兩塊板子燒同一份 bitstream，也都跑完整的遊戲。線上只傳玩家的按鍵，兩邊每一幀都用相同的按鍵推進遊戲，
-所以畫面永遠一致（[lockstep](https://en.wikipedia.org/wiki/Netcode#Delay-based)）。設計細節見 [SPEC.md](SPEC.md)。
+所以畫面永遠一致（[lockstep](https://en.wikipedia.org/wiki/Netcode#Delay-based)）。需求與規則見 [SPEC.md](SPEC.md)，它會連到各部分的細節。
 
 ![模擬畫面](docs/sim_play.png)
 
@@ -19,9 +19,9 @@
 | 第 18 腳 | 第 18 腳 | 訊號 |
 | 第 20 腳 | 第 20 腳 | GND，**一定要接** |
 
-> **不要接到第 1、17 腳（+3.3V）和第 2、4 腳（+5V）。** 插之前先對照 [JA2 腳位圖](docs/ja2-pinout.svg)數清楚。
+> **不要接到第 1、17 腳（+3.3V）和第 2、4 腳（+5V）。** 插之前先對照 [JA2 腳位圖](docs/ja2-pinout.png)數清楚。
 
-![接線與封包時序](docs/link.svg)
+![接線與封包時序](docs/link.png)
 
 ## 開關設定
 
@@ -73,11 +73,13 @@ C:\Xilinx\SDK\2018.3\bin\xsct.bat HW6/sw/Build-Software.tcl
 **3. 開機**，二選一：
 
 - **SD 卡**：兩塊都用同一個 `vivado/HW6/sdk/BOOT.bin`。
-- **[JTAG](https://zh.wikipedia.org/zh-tw/JTAG)**：一次接一塊板子，執行：
+- **[JTAG](https://zh.wikipedia.org/zh-tw/JTAG)**：一次接一塊板子（兩塊都接時，xsct 只會連到第一個找到的），執行：
 
   ```powershell
   C:\Xilinx\SDK\2018.3\bin\xsct.bat HW6/sw/Run-JTAG.tcl
   ```
+
+只更新 bitstream 時，在 `Run-JTAG.tcl` 後面加上新版 `.bit` 的路徑，就能沿用已建好的鍵盤程式。
 
 只用 Vivado 燒 bitstream 也能玩，但鍵盤沒有作用，要用按鈕。
 
@@ -115,7 +117,7 @@ SW7 撥上後的判讀（完整定義見 [SPEC §10.4](SPEC.md#104-連線診斷s
 
 ## 架構
 
-![HW6 架構圖](docs/architecture.svg)
+![HW6 架構圖](docs/architecture.png)
 
 ## 模擬
 
@@ -125,4 +127,25 @@ SW7 撥上後的判讀（完整定義見 [SPEC §10.4](SPEC.md#104-連線診斷s
 | `HW_6_link_tb` | 連線協定：斷線、雜訊、重新開局、撥錯邊 |
 | `HW_6_game_tb` | 遊戲規則，包含多球模式 |
 
-開啟專案後按 Run Simulation。要跑另外兩個時，先把它設成模擬 top。最後都印出 PASS / FAIL。
+開啟專案後按 Run Simulation（`HW_6_tb` 約 300 ms 模擬時間）。要跑另外兩個時，在 Sources 視窗的 Simulation Sources 對它按右鍵 → Set as Top。最後都印出 PASS / FAIL。
+
+畫面存成 `frame_wait.ppm`、`frame_solo.ppm`、`frame_link.ppm`、`frame_play.ppm`，在 `vivado/HW6/HW6.sim/sim_1/behav/xsim/`。
+
+最上面的模擬畫面是左方板的多球模式：第一顆球過了中線，第二顆才從左球拍發出。為了縮短模擬，球速調到 32 像素／幀。
+
+## 檔案
+
+| 路徑 | 內容 |
+|---|---|
+| `src/HW_6.vhd` | Top：PS block design 的 wrapper + `HW_6_pong` |
+| `src/HW_6_pong.vhd` | PL 部分：本板玩家、連線、遊戲、畫面、HDMI、LED |
+| `src/HW_6_link.vhd` | 連線協定（lockstep、開局同步） |
+| `src/HW_6_serial.vhd` | 單線[開汲極](https://zh.wikipedia.org/zh-tw/集電極開路)收發器 |
+| `src/HW_6_game.vhd`、`src/HW_6_ball.vhd` | 遊戲邏輯；一顆球的電路（例化兩次） |
+| `src/HW_6_btn.vhd`、`src/HW_6_timing.vhd`、`src/HW_6_hdmi_cfg.vhd` | 同 HW5，只改名稱 |
+| `bd/HW_6_ps.tcl`、`sw/` | PS 與 USB 鍵盤程式（同 HW5） |
+| `sim/HW_6_tb.vhd`、`sim/HW_6_link_tb.vhd`、`sim/HW_6_game_tb.vhd` | 三個測試檔 |
+| `constraints/HW_6.xdc` | EGO-XZ7 腳位檔 |
+| `Create-Project.tcl`、`Build-Hardware.tcl` | 建立專案、產生 bitstream |
+| `sw/Build-Software.tcl`、`sw/Run-JTAG.tcl` | 建 PS 程式、經 JTAG 執行 |
+| `docs/` | 圖片與細節文件 |

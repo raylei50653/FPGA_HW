@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 210" width="980" height="210" role="img" aria-label="畫面合成的兩級管線：R1 每個物件各自比較，R2 依順序選顏色；同步訊號跟著延遲兩拍">
+  <style>
+    .box { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+    .reuse { fill: #dafbe1; stroke: #1a7f37; stroke-width: 1.2; }
+    .new { fill: #fbefff; stroke: #8250df; stroke-width: 1.2; }
+    .blue { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.2; }
+    .out { fill: #fff1e5; stroke: #bc4c00; stroke-width: 1.2; }
+    .off { fill: #ffffff; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .grp { fill: none; stroke: #8c959f; stroke-width: 1; stroke-dasharray: 4 4; }
+    .t { font: 600 14px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #1f2328; text-anchor: middle; }
+    .s { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; text-anchor: middle; }
+    .l { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; }
+    .r { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; text-anchor: end; }
+    .e { fill: none; stroke: #59636e; stroke-width: 1.4; }
+    .d { fill: none; stroke: #59636e; stroke-width: 1.4; stroke-dasharray: 5 4; }
+    .ah { fill: #59636e; }
+    .bg { fill: #ffffff; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <rect class="blue" x="20" y="20" width="130" height="170" rx="6"/>
+  <text class="t" x="85" y="110">② 視訊時序</text>
+  <rect class="new" x="250" y="20" width="250" height="112" rx="6"/>
+  <text class="t" x="375" y="45">R1（第一拍）</text>
+  <text class="s" x="375" y="64">每個物件各一個比較：</text>
+  <text class="s" x="375" y="83">hit_ball、hit_pad_l、hit_pad_r、</text>
+  <text class="s" x="375" y="102">hit_digit_l、hit_digit_r、</text>
+  <text class="s" x="375" y="121">hit_net、hit_wall</text>
+  <rect class="new" x="590" y="40" width="200" height="84" rx="6"/>
+  <text class="t" x="690" y="69">R2（第二拍）</text>
+  <text class="s" x="690" y="88">依 §4.2 的順序選顏色</text>
+  <text class="s" x="690" y="107">de = 0 時輸出黑色</text>
+  <rect class="blue" x="250" y="146" width="250" height="44" rx="6"/>
+  <text class="t" x="375" y="173">延遲一拍</text>
+  <rect class="blue" x="590" y="146" width="200" height="44" rx="6"/>
+  <text class="t" x="690" y="173">延遲一拍</text>
+  <path class="e" d="M150,82 L250,82" marker-end="url(#a)"/>
+  <text class="s" x="200" y="74">x, y</text>
+  <path class="e" d="M150,168 L250,168" marker-end="url(#a)"/>
+  <text class="s" x="200" y="160">de, hs, vs</text>
+  <path class="e" d="M500,82 L590,82" marker-end="url(#a)"/>
+  <text class="s" x="545" y="74">hit_*</text>
+  <path class="e" d="M500,168 L590,168" marker-end="url(#a)"/>
+  <path class="e" d="M790,82 L960,82" marker-end="url(#a)"/>
+  <text class="s" x="872" y="74">stream_rgb</text>
+  <path class="e" d="M790,168 L960,168" marker-end="url(#a)"/>
+  <text class="s" x="872" y="160">stream_de / hs / vs</text>
+</svg>

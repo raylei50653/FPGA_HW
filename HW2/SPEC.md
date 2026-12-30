@@ -1,18 +1,26 @@
 # HW2 8 顆 LED 呼吸燈規格
 
-操作方式見 [README](README.md)。
+操作方式見 [README](README.md)，電路的作法見[設計細節](docs/design.md)。
 
-## 1. 目標
+## 1. 需求
 
-用 [PWM](https://zh.wikipedia.org/zh-tw/脈衝寬度調變) 讓 8 顆 LED 平滑地漸亮、漸暗。按鈕切換三件事：同步或流水、最亮停留多久、呼吸或恆亮。
+| 編號 | 需求 |
+|---|---|
+| R1 | 8 顆 LED 以 [PWM](https://zh.wikipedia.org/zh-tw/脈衝寬度調變) 平滑地漸亮、漸暗，週期固定約 2 s，看不出閃爍 |
+| R2 | 三種模式：8 顆同步呼吸、亮光往右流、亮光往左流 |
+| R3 | 最亮停留可選 0%、25%、50%、75%，改變時呼吸週期不變 |
+| R4 | 可切換呼吸與恆亮，切換時亮度不跳變 |
+| R5 | 按鈕短按換下一項、長按 1 s 回預設，抖動不會誤觸 |
 
-- 目標板：EGO-XZ7（`xc7z020clg484-1`，100 MHz）
-- Top 模組 `HW_2`，測試檔 `HW_2_tb`（VHDL 2008）
+條件：
+
+- 目標板 e-elements EGO-XZ7（`xc7z020clg484-1`，100 MHz），Top 模組 `HW_2`
+- 設計為 [VHDL](https://zh.wikipedia.org/zh-tw/VHDL)-93（`ieee.numeric_std`），測試檔為 VHDL 2008
 - 全同步設計、單一時脈域；時間參數都是 generic，模擬時可以縮短
 
 ## 2. 架構
 
-![HW2 架構圖](docs/architecture.svg)
+![HW2 架構圖](docs/architecture.png)
 
 圓圈編號對應 `src/HW_2.vhd` 的區段：
 
@@ -68,14 +76,7 @@ PWM 頻率 = CLK_FREQ_HZ / (PWM_DIV × 2^PWM_BITS) ≈ 1 kHz
 
 一個呼吸週期固定是 `CYCLE_PERIODS`，依序是漸亮、最亮停留、漸暗、最暗停留。
 
-```mermaid
-stateDiagram-v2
-    [*] --> UP : reset
-    UP --> HOLD_TOP : 到最亮
-    HOLD_TOP --> DOWN : 停留時間到
-    DOWN --> HOLD_BOTTOM : 到最暗
-    HOLD_BOTTOM --> UP : 停留時間到
-```
+![亮度狀態機](docs/breath_fsm.png)
 
 - 停留時間為 0 時直接跳過停留狀態。
 - 斜坡長度不一定能被 255 階整除，所以用累加器平均分配每一階的時間（[DDA](https://en.wikipedia.org/wiki/Digital_differential_analyzer_%28graphics_algorithm%29)），不需要除法器。
@@ -143,22 +144,27 @@ gamma(x) = round(255 × (x / 255)^2.2)
 
 LED 熄滅，波形從最暗開始漸亮。設定回到預設：基礎模式、停留 0%、呼吸。
 
-## 9. 驗證（`HW_2_tb`）
+## 9. 驗收
 
-縮短時間參數後 `run all` 約 2.61 ms，自動檢查並印出 PASS / FAIL：
+`HW_2_tb`（VHDL 2008）縮短時間參數後 `run all` 約 2.61 ms，全部符合才印出 PASS：
 
-- **PWM**：每個週期只有開頭一段亮，沒有毛刺。
-- **波形**：漸亮依序走過 Gamma 曲線，四種停留佔比的週期都相同。
-- **模式**：基礎模式 8 顆完全相同；流水模式每顆都等於領頭 LED 在固定時間之前的值。
-- **呼吸開關**：在各個狀態下關閉，亮度都平滑升到最亮。
-- **按鈕**：抖動、短按、長按、同時按。
-- **Reset 與極性**：包含流水途中 reset，以及低電位有效的版本。
+| 需求 | 怎麼確認 |
+|---|---|
+| R1 | 每個 PWM 週期只有開頭一段亮、沒有毛刺；漸亮依序走過 Gamma 曲線 |
+| R2 | 同步模式 8 顆完全相同；流水模式每顆都等於領頭 LED 在固定時間之前的值 |
+| R3 | 四種佔比的呼吸週期都相同，最亮持續的時間正確 |
+| R4 | 在每個狀態下關閉呼吸，亮度都平滑升到最亮並保持 |
+| R5 | 抖動、短按、長按、同時按 |
+
+另外檢查 reset（包含流水途中）與低電位有效的版本。測試參數與每項的作法見[設計細節 §9](docs/design.md#9-驗證計畫hw_2_tb)。
 
 ## 10. 腳位（EGO-XZ7）
 
+`constraints/HW_2.xdc`，取自 Vivado 內建 board file（`EGO-XZ7/1.1/part0_pins.xml`）。按鈕按下與 LED 點亮都是高電位，所以兩個 `ACTIVE_LOW` 都維持 `false`。
+
 | Port | 板上元件 | 腳位 | IOSTANDARD |
 |---|---|---|---|
-| `clk` | 100 MHz | Y9 | LVCMOS33 |
+| `clk` | System clock 100 MHz | Y9 | LVCMOS33 |
 | `reset` | BTNC | P16 | LVCMOS25 |
 | `btn_mode` | BTNU | T18 | LVCMOS25 |
 | `btn_hold` | BTNL | N15 | LVCMOS25 |
@@ -166,3 +172,7 @@ LED 熄滅，波形從最暗開始漸亮。設定回到預設：基礎模式、�
 | `led(0)` ~ `led(7)` | LD0 ~ LD7 | T22 / T21 / U22 / U21 / V22 / W22 / U19 / U14 | LVCMOS33 |
 
 實作結果（Vivado 2018.3）：約 290 LUT、320 FF、0.5 Block RAM，WNS +3.2 ns。
+
+## 11. 待確認
+
+- 作業是否指定呼吸週期、PWM 頻率或解析度。
