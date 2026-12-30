@@ -10,17 +10,16 @@
 
 | 按鈕 | 短按 | 長按 1 秒 |
 |---|---|---|
-| BTNU | 模式：同步呼吸 → 流水（LD0 往 LD7）→ 流水（LD7 往 LD0） | 回到同步呼吸 |
-| BTNL | 最亮停留佔比：0% → 25% → 50% → 75% | 回到 0% |
-| BTNR | 呼吸 ↔ 恆亮 | 回到呼吸 |
-| BTNC | reset | |
+| BTNU（上） | 模式：同步呼吸 → 流水（LD0 往 LD7）→ 流水（LD7 往 LD0） | 回到同步呼吸 |
+| BTNL（左） | 最亮停留佔比：0% → 25% → 50% → 75% | 回到 0% |
+| BTNR（右） | 呼吸 ↔ 恆亮 | 回到呼吸 |
+| BTNC（中） | reset | |
 
 ## 架構
 
 ![HW2 架構圖](docs/architecture.png)
 
-亮度 [FSM](https://zh.wikipedia.org/zh-tw/有限狀態機) 產生一條呼吸波形，存進歷史 RAM。8 顆 LED 各自讀出不同時間點的值，經 [Gamma 校正](https://zh.wikipedia.org/zh-tw/伽瑪校正)後變成 PWM。
-同步模式時 8 顆讀同一筆；流水模式時相鄰兩顆差 1/8 個週期，亮光就會流動。
+亮度 [FSM](https://zh.wikipedia.org/zh-tw/有限狀態機) 產生一條呼吸波形，存進歷史 RAM。8 顆 LED 各自讀出不同時間點的值，經 [Gamma 校正](https://zh.wikipedia.org/zh-tw/伽瑪校正)後變成 PWM。Gamma 校正是因為人眼對亮度的感受不是線性的，不校正會覺得燈很快就變亮。同步模式時 8 顆讀同一筆；流水模式時相鄰兩顆差 1/8 個週期，亮光就會流動。
 
 ## 使用
 
@@ -32,7 +31,9 @@
 .\Manage-FPGA.ps1 open HW2
 ```
 
-模擬時在 Tcl Console 執行 `run all`，約 2.61 ms 後印出 PASS / FAIL。
+上板：在 Vivado 按 Generate Bitstream，完成後用 Hardware Manager 燒錄。
+
+模擬：在 Tcl Console 執行 `run all`，約 2.61 ms 後印出 PASS / FAIL。
 
 專案建在 `vivado/HW2/HW2.xpr`，已存在時不要重複執行 `create`。
 

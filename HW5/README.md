@@ -8,6 +8,8 @@
 
 ![模擬畫面](docs/sim_play.png)
 
+`HW_5_tb` 擷取的畫面：左方剛發球，球離開左球拍。
+
 ## 怎麼玩
 
 | | 左玩家 | 右玩家 |
@@ -66,9 +68,9 @@ C:\Xilinx\SDK\2018.3\bin\xsct.bat HW5/sw/Build-Software.tcl
 |---|---|
 | LD2 不閃 | PS 程式沒跑起來：要用 `BOOT.bin` 或 `Run-JTAG.tcl` 開機 |
 | LD2 會閃但 LD1 不亮 | S11、JP11 的位置；換一把沒有內建 USB [hub](https://zh.wikipedia.org/zh-tw/USB集線器) 的鍵盤 |
-| xsct 顯示 `DR shift through all zeroes` | 板子還沒上電，或剛重插 USB 線：等幾秒再試 |
+| xsct 顯示 `DR shift through all zeroes` | 板子還沒上電，或剛重插 USB 線：確認電源開關 S1 打開、電源燈亮，等幾秒再試 |
 
-PS 會從 UART1 印出 PHY ID、hub 與鍵盤的連線過程，以及每次按鍵變化。UART1 和 JTAG 是同一條 micro-USB（FTDI 的第二個通道，Windows 上是 `USB Serial Port (COMn)`），用 MobaXterm 等終端機開 Serial、115200、Flow control None，只看不用打字。
+PS 會從 UART1 印出 PHY ID、hub 與鍵盤的連線過程，以及每次按鍵變化。看到 `keyboard ready on hub port N` 就是鍵盤連上了。UART1 和 JTAG 是同一條 micro-USB（FTDI 的第二個通道，Windows 上是 `USB Serial Port (COMn)`），用 MobaXterm 等終端機開 Serial、115200、Flow control None，只看不用打字。
 
 ## 架構
 
@@ -78,8 +80,7 @@ PS 只負責讀鍵盤，把按鍵狀態交給 PL。遊戲、畫面與 HDMI 輸�
 
 ## 模擬
 
-開啟專案後按 Run Simulation 會跑 `HW_5_tb`（約 30 ms 模擬時間），檢查畫面與 HDMI 輸出。畫面存成 `frame_serve.ppm`、`frame_play.ppm`，在 `vivado/HW5/HW5.sim/sim_1/behav/xsim/`。
-另一個測試檔 `HW_5_game_tb` 自動對打 30000 幀檢查遊戲規則。在 Sources 視窗的 Simulation Sources 對它按右鍵 → Set as Top 就能跑（約 1.2 ms）。兩者最後都印出 PASS / FAIL。
+開啟專案後按 Run Simulation 會跑 `HW_5_tb`（約 30 ms 模擬時間），檢查畫面與 HDMI 輸出。畫面存成 `frame_serve.ppm`、`frame_play.ppm`，在 `vivado/HW5/HW5.sim/sim_1/behav/xsim/`。另一個測試檔 `HW_5_game_tb` 自動對打 30000 幀檢查遊戲規則。在 Sources 視窗的 Simulation Sources 對它按右鍵 → Set as Top 就能跑（約 1.2 ms）。兩者最後都印出 PASS / FAIL。
 
 球速、球拍速度、勝分等參數見 [SPEC §3.1](SPEC.md#31-generic)。
 

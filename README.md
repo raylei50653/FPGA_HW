@@ -4,7 +4,7 @@
 
 ## 成果
 
-點縮圖到 YouTube 觀看。影片標題的 Lab 編號比作業編號多 1。
+HW2 到 HW6 都已在板子上完成，點縮圖到 YouTube 觀看。影片標題的 Lab 編號比作業編號多 1。
 
 | 作業 | 影片 | 內容 |
 |---|---|---|
@@ -28,11 +28,9 @@
 .\Manage-FPGA.ps1 open HW1
 ```
 
-專案會建在 `vivado/HW1/`，直接引用這裡的原始碼。腳本用相對於自身的路徑，從其他工作目錄也能執行。
-`vivado/`、編譯結果、紀錄、波形與 bitstream 都不納入 Git。
+專案會建在 `vivado/HW1/`，直接引用這裡的原始碼。腳本用相對於自身的路徑，從其他工作目錄也能執行。`vivado/`、編譯結果、紀錄、波形與 bitstream 都不納入 Git。
 
-本機也可以在上一層的 `D:\Documents\vivado_2` 用 `.\fpga.ps1` 執行同樣的指令（快速入門見那裡的 `README.md`）。
-從 GitHub 複製到其他位置時，用倉庫內的 `.\Manage-FPGA.ps1` 即可。
+本機也可以在上一層的 `D:\Documents\vivado_2` 用 `.\fpga.ps1` 執行同樣的指令（快速入門見那裡的 `README.md`）。從 GitHub 複製到其他位置時，用倉庫內的 `.\Manage-FPGA.ps1` 即可。
 
 ## 資料夾結構
 

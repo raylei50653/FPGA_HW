@@ -13,8 +13,7 @@ EGO-XZ7 沒有 VGA 接頭，畫面從 [HDMI](https://zh.wikipedia.org/zh-tw/HDMI
 
 ![旋轉多面體動畫](docs/spin.gif)
 
-轉速 ×4，前半段實心打光、後半段全息點雲。用瀏覽器打開 [`docs/preview.html`](docs/preview.html) 可以用 BTNU、BTND、BTNL、BTNR、SW0 操作，也能重新匯出 GIF。
-它用 JavaScript 照同樣的演算法重畫（浮點數，和測試檔的參考模型相同），和 `HW_3_tb` 擷取的實心打光畫面比對，640 × 480 裡只差 42 個像素，都在面的交界。
+轉速 ×4，前半段實心打光、後半段全息點雲。用瀏覽器打開 [`docs/preview.html`](docs/preview.html) 可以用 BTNU、BTND、BTNL、BTNR、SW0 操作，也能重新匯出 GIF。它用 JavaScript 照同樣的演算法重畫（浮點數，和測試檔的參考模型相同），和 `HW_3_tb` 擷取的實心打光畫面比對，640 × 480 裡只差 42 個像素，都在面的交界。
 
 ## 操作
 
@@ -29,6 +28,24 @@ EGO-XZ7 沒有 VGA 接頭，畫面從 [HDMI](https://zh.wikipedia.org/zh-tw/HDMI
 
 另外，LD6 亮表示 ADV7511 設定成功（[I2C](https://zh.wikipedia.org/zh-tw/I²C) 全部收到 [ACK](https://zh.wikipedia.org/zh-tw/確認訊息)），LD7 約 1 Hz 閃爍表示時序在跑，沒接螢幕也看得到。
 
+## 上板
+
+```powershell
+.\Manage-FPGA.ps1 create HW3
+```
+
+```powershell
+.\Manage-FPGA.ps1 open HW3
+```
+
+在 Vivado 按 Generate Bitstream，完成後用 Hardware Manager 燒錄。HDMI 腳位已依《EGO-XZ7 硬體手冊》V1.2 表 14 填好。
+
+| 現象 | 可能原因 |
+|---|---|
+| LD6 不亮 | ADV7511 沒有回 ACK：I2C 沒接通或位址不對 |
+| LD6 亮但沒畫面 | 多半是 DE 產生器或同步極性的設定 |
+| 顏色不對 | 見 [HDMI 輸出級](docs/hdmi.md#電路怎麼做)的「上板紀錄」與 Cb / Cr 順序 |
+
 ## 色塊的位置與大小
 
 在 `src/HW_3.vhd` 的 generic（或 Vivado 的 Settings → Generics）修改，單位為像素：
@@ -39,34 +56,17 @@ EGO-XZ7 沒有 VGA 接頭，畫面從 [HDMI](https://zh.wikipedia.org/zh-tw/HDMI
 | G | `G_X`、`G_Y`（214, 0） | `G_W` × `G_H`（212 × 480） |
 | B | `B_X`、`B_Y`（426, 0） | `B_W` × `B_H`（214 × 480） |
 
-預設把畫面直切三等分，不留黑。左右邊界請落在偶數 x，否則 HDMI 的 [YCbCr](https://zh.wikipedia.org/zh-tw/YCbCr) [4:2:2](https://zh.wikipedia.org/zh-tw/色度抽樣) 會在交界出現色邊（SPEC §6.1）。
+預設把畫面直切三等分，不留黑。左右邊界請落在偶數 x，否則交界會出現色邊，因為 HDMI 用的 [YCbCr](https://zh.wikipedia.org/zh-tw/YCbCr) [4:2:2](https://zh.wikipedia.org/zh-tw/色度抽樣) 每兩個像素共用顏色（[圖解](docs/hdmi.md#先看懂-ycbcr-422)）。
 
-## 多面體怎麼算
+## 原理
 
-作法是[光線投射](https://zh.wikipedia.org/zh-tw/光線投射)。凸多面體 = F 個半空間 `n_k · P ≤ a` 的交集。每個像素是一條往螢幕裡的光線 (dx, dy, z)，代進每個面
-得到一個深度 `z_k = (a − nx·dx − ny·dy) / nz`，它對 (dx, dy) 是一次式：
+每個像素當成一條往螢幕裡射的光線，算它從多面體的哪個面進入、從哪個面離開（[光線投射](https://zh.wikipedia.org/zh-tw/光線投射)）：
 
-```text
-每幀一次：  法向量轉 Rx(α)·Ry(β)，算光照與 1/nz，得到 F×3 矩陣 W   （垂直遮沒時算）
-每個像素：  v = W · (dx, dy, 1)                                      （2F 個 DSP 同時乘）
-判斷：      max(正面 v) ≤ min(背面 v) → 在形體內，看到的是 v 最大的正面
-稜線：      這個像素看到的面和左邊、上面兩個像素不同 → 白色（兩個行緩衝）
-```
+- 每個面給出一個深度，它是像素座標的一次式。係數每幀算一次，每個像素只剩乘加與比較，所以不需要 framebuffer。
+- 正面取最深的，就是看到的面；這個像素看到的面和左邊、上面不同，就畫成白色稜線。
+- 全息點雲再算出進入點與離開點在各自面上的座標，用[雜湊](https://zh.wikipedia.org/zh-tw/雜湊函式)決定那裡有沒有點。點黏在面上跟著轉，也不需要存點表。
 
-全息點雲用的是同一條光線的兩個交點：
-
-```text
-進入點、離開點：比較樹同時記下最遠的正面與最近的背面
-面座標 (u, v)：  兩個交點在各自面上的座標，又是 (dx, dy) 的一次式（每個交點 2 × 2 個 DSP）
-點：            (u, v) 所在的 8 × 8 像素格子查雜湊，75% 的格子放一個點，位置略為錯開
-```
-
-點黏在面上、跟著形體一起轉，正面與背面的點同時畫出來，就有透視感。不需要點表，也不需要 framebuffer。
-
-想換成二十面體，把 `src/HW_3.vhd` 的 `SOLID_A` 某一項改成 3（0 立方體、1 八面體、2 十二面體、
-3 二十面體）。
-
-圖解推導見[多面體的數學與管線](docs/solid.md)。
+圖解推導見[多面體的數學與管線](docs/solid.md)。想換成二十面體，把 `src/HW_3.vhd` 的 `SOLID_A` 某一項改成 3（0 立方體、1 八面體、2 十二面體、3 二十面體）。
 
 ## 架構
 
@@ -89,23 +89,13 @@ EGO-XZ7 沒有 VGA 接頭，畫面從 [HDMI](https://zh.wikipedia.org/zh-tw/HDMI
 | `src/HW_3.vhd` | ⑨ HDMI 輸出級 | RGB → YCbCr 4:2:2（[BT.709](https://zh.wikipedia.org/zh-tw/Rec._709)），經 IOB 暫存器送給 ADV7511，像素時脈在資料中間上升 |
 | `src/HW_3_hdmi_cfg.vhd` | ⑨ ADV7511 設定 | I2C 主控端，開機後寫入 47 個暫存器（含 CSC 係數），之後每約 170 ms 重寫一次 |
 
-[TMDS](https://zh.wikipedia.org/zh-tw/最小化傳輸差分訊號) 編碼由板上的 ADV7511 負責。它的 24 bit RGB 要用到板子沒接的 D35..28，所以和 ZedBoard 一樣改送 16 bit YCbCr 4:2:2，再由 ADV7511 轉回 RGB。細節見 [HDMI 輸出級](docs/hdmi.md)。
+[TMDS](https://zh.wikipedia.org/zh-tw/最小化傳輸差分訊號) 編碼由板上的 ADV7511 負責。它的 24 bit RGB 要用到板子沒接的 D35..28，所以和 ZedBoard 一樣改送 16 bit YCbCr 4:2:2，再由 ADV7511 轉回 RGB。這些名詞與做法見 [HDMI 輸出級](docs/hdmi.md)。
 
 ## 模擬
 
-```powershell
-.\Manage-FPGA.ps1 create HW3
-```
+在 Vivado 執行 Run Simulation（已設定跑 160 ms，約 10 分鐘），Tcl Console 最後應印出 `HW_3_tb PASS`。畫面存成 [PPM](https://en.wikipedia.org/wiki/Netpbm)，在 `vivado/HW3/HW3.sim/sim_1/behav/xsim/`，可用 GIMP、IrfanView 等打開。
 
-```powershell
-.\Manage-FPGA.ps1 open HW3
-```
-
-在 Vivado 執行 Run Simulation（已設定跑 160 ms，約 10 分鐘），Tcl Console 最後應印出 `HW_3_tb PASS`。
-畫面存成 [PPM](https://en.wikipedia.org/wiki/Netpbm)，在 `vivado/HW3/HW3.sim/sim_1/behav/xsim/`，可用 GIMP、IrfanView 等打開。
-
-測試檔用浮點數重做一次光線投射，逐像素比對看到的面，每個形體不符的最多約 30 個（約 0.1%，都在面的交界）。
-點雲的位置、HDMI 的 YCbCr 輸出、像素時脈與 ADV7511 的設定也都會核對。
+測試檔用浮點數重做一次光線投射，逐像素比對看到的面，每個形體不符的最多約 30 個（約 0.1%，都在面的交界）。點雲的位置、HDMI 的 YCbCr 輸出、像素時脈與 ADV7511 的設定也都會核對。
 
 不想開 Vivado 時可以用 GHDL（先 `winget install --id ghdl.ghdl.ucrt64.mcode -e`），畫面存在 `vivado/HW3/ghdl/`，但要跑約 3 小時：
 
@@ -120,21 +110,8 @@ set_property file_type {VHDL 2008} [get_files HW_3_tb.vhd]
 set_property xsim.simulate.runtime 160ms [get_filesets sim_1]
 ```
 
-## 上板
+## 外接 VGA
 
-HDMI 腳位已依《EGO-XZ7 硬體手冊》V1.2 表 14 填好，不用補東西就能產生 bitstream。
-
-| 現象 | 可能原因 |
-|---|---|
-| LD6 不亮 | ADV7511 沒有回 ACK：I2C 沒接通或位址不對 |
-| LD6 亮但沒畫面 | 多半是 DE 產生器或同步極性的設定 |
-| 顏色不對 | 見 [HDMI 輸出級](docs/hdmi.md)的「上板紀錄」與 Cb / Cr 順序 |
-
-要外接 VGA：
-
-1. 把 `src/HW_3.vhd`、`sim/HW_3_tb.vhd` 裡標 `[VGA]` 的行取消註解（generic、埠、暫存器、輸出級與測試檔的
-   檢查）
-2. 在 `constraints/HW_3.xdc` 的 `[VGA]` 區段取消 I/O 標準的註解、填入 `vga_r`、`vga_g`、`vga_b`、`vga_hs`、
-   `vga_vs` 的腳位，並把 `vga_*` 加回 `set_false_path -to` 的埠清單
-3. 每色接約 270 Ω 串聯電阻到 VGA 接頭（螢幕端 75 Ω，得到約 0.7 V）；若改接多位元電阻 DAC，修改
-   `HW_3` 的 `RED_BITS`、`GREEN_BITS`、`BLUE_BITS`
+1. 把 `src/HW_3.vhd`、`sim/HW_3_tb.vhd` 裡標 `[VGA]` 的行取消註解（generic、埠、暫存器、輸出級與測試檔的檢查）
+2. 在 `constraints/HW_3.xdc` 的 `[VGA]` 區段取消 I/O 標準的註解、填入 `vga_r`、`vga_g`、`vga_b`、`vga_hs`、`vga_vs` 的腳位，並把 `vga_*` 加回 `set_false_path -to` 的埠清單
+3. 每色接約 270 Ω 串聯電阻到 VGA 接頭（螢幕端 75 Ω，得到約 0.7 V）；若改接多位元電阻 DAC，修改 `HW_3` 的 `RED_BITS`、`GREEN_BITS`、`BLUE_BITS`

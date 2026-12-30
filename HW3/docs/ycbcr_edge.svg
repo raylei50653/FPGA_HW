@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390" role="img" aria-label="紅綠交界落在偶數 x 時顏色正確；落在奇數 x 時，同一對像素混用紅色的 Cb 與綠色的 Cr，兩個像素都變成錯的顏色">
+  <style>
+    .box { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+    .reuse { fill: #dafbe1; stroke: #1a7f37; stroke-width: 1.2; }
+    .new { fill: #fbefff; stroke: #8250df; stroke-width: 1.2; }
+    .blue { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.2; }
+    .out { fill: #fff1e5; stroke: #bc4c00; stroke-width: 1.2; }
+    .off { fill: #ffffff; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .grp { fill: none; stroke: #8c959f; stroke-width: 1; stroke-dasharray: 4 4; }
+    .t { font: 600 14px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #1f2328; text-anchor: middle; }
+    .s { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; text-anchor: middle; }
+    .l { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; }
+    .r { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; text-anchor: end; }
+    .e { fill: none; stroke: #59636e; stroke-width: 1.4; }
+    .d { fill: none; stroke: #59636e; stroke-width: 1.4; stroke-dasharray: 5 4; }
+    .ah { fill: #59636e; }
+    .bg { fill: #ffffff; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <text class="l" x="20" y="23">交界在偶數 x（214）：每一對像素都是同一種顏色</text>
+  <text class="r" x="110" y="80">原本</text>
+  <text class="r" x="110" y="154">螢幕上</text>
+  <rect x="130" y="50" width="108" height="48" fill="#ff0000" stroke="#59636e"/>
+  <text class="s" x="184" y="46">x = 212</text>
+  <rect x="240" y="50" width="108" height="48" fill="#ff0000" stroke="#59636e"/>
+  <text class="s" x="294" y="46">x = 213</text>
+  <rect x="350" y="50" width="108" height="48" fill="#00ff00" stroke="#59636e"/>
+  <text class="s" x="404" y="46">x = 214</text>
+  <rect x="460" y="50" width="108" height="48" fill="#00ff00" stroke="#59636e"/>
+  <text class="s" x="514" y="46">x = 215</text>
+  <path class="e" d="M134,102 v6 H344 v-6"/>
+  <rect x="130" y="124" width="108" height="48" fill="#ff0100" stroke="#59636e"/>
+  <rect x="240" y="124" width="108" height="48" fill="#ff0100" stroke="#59636e"/>
+  <path class="e" d="M354,102 v6 H564 v-6"/>
+  <rect x="350" y="124" width="108" height="48" fill="#00ff00" stroke="#59636e"/>
+  <rect x="460" y="124" width="108" height="48" fill="#00ff00" stroke="#59636e"/>
+  <text class="l" x="590" y="80">每一對共用的色度都來自同一種顏色，</text>
+  <text class="l" x="590" y="97">還原後不變。</text>
+  <text class="l" x="20" y="213">交界在奇數 x（213）：有一對像素一紅一綠</text>
+  <text class="r" x="110" y="270">原本</text>
+  <text class="r" x="110" y="344">螢幕上</text>
+  <rect x="130" y="240" width="108" height="48" fill="#ff0000" stroke="#59636e"/>
+  <text class="s" x="184" y="236">x = 210</text>
+  <rect x="240" y="240" width="108" height="48" fill="#ff0000" stroke="#59636e"/>
+  <text class="s" x="294" y="236">x = 211</text>
+  <rect x="350" y="240" width="108" height="48" fill="#ff0000" stroke="#59636e"/>
+  <text class="s" x="404" y="236">x = 212</text>
+  <rect x="460" y="240" width="108" height="48" fill="#00ff00" stroke="#59636e"/>
+  <text class="s" x="514" y="236">x = 213</text>
+  <path class="e" d="M134,292 v6 H344 v-6"/>
+  <rect x="130" y="314" width="108" height="48" fill="#ff0100" stroke="#59636e"/>
+  <rect x="240" y="314" width="108" height="48" fill="#ff0100" stroke="#59636e"/>
+  <path class="e" d="M354,292 v6 H564 v-6"/>
+  <rect x="350" y="314" width="108" height="48" fill="#007300" stroke="#59636e"/>
+  <rect x="460" y="314" width="108" height="48" fill="#00f27f" stroke="#59636e"/>
+  <text class="l" x="590" y="270">第 212、213 兩個像素共用一組色度：</text>
+  <text class="l" x="590" y="287">Cb 取自紅色、Cr 取自綠色，</text>
+  <text class="l" x="590" y="304">兩個像素都還原成錯的顏色，就是色邊。</text>
+</svg>

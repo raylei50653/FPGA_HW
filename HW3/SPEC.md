@@ -3,7 +3,7 @@
 操作方式見 [README](README.md)。這份只寫要做到什麼、規則與參數、怎麼驗收，作法在子文件：
 
 - [多面體的數學與管線](docs/solid.md)：圖解推導、定點格式、逐拍排程、[點雲](https://zh.wikipedia.org/zh-tw/點雲)
-- [HDMI 輸出級與 ADV7511 設定](docs/hdmi.md)：色彩轉換、時脈相位、暫存器表、上板紀錄
+- [HDMI 輸出級](docs/hdmi.md)：[YCbCr](https://zh.wikipedia.org/zh-tw/YCbCr) [4:2:2](https://zh.wikipedia.org/zh-tw/色度抽樣) 是什麼、色彩轉換、ADV7511 的設定
 - [實作與驗證細節](docs/implementation.md)：各區段訊號、合成方式、外接 [VGA](https://zh.wikipedia.org/zh-tw/視訊圖形陣列)、資源、測試項目
 
 ## 1. 需求
@@ -23,6 +23,7 @@
 - 目標板 EGO-XZ7（`xc7z020clg484-1`，100 MHz），Top 模組 `HW_3`
 - 單一時脈域，像素以 `pix_ce`（25 MHz）推進
 - 每色 1 bit 只是基本模式的要求，內部一律用 RGB888
+- 設計為 [VHDL](https://zh.wikipedia.org/zh-tw/VHDL)-93（`ieee.numeric_std`），測試檔需以 VHDL 2008 編譯
 - 板子沒有 VGA 接頭，VGA 輸出級先註解掉，見 §6.4
 
 ## 2. 架構
@@ -39,7 +40,7 @@
 | ⑥ 延遲線 | 讓座標與同步對齊 ⑤ 的輸出（14 個像素） | `HW_3.vhd` |
 | ⑦ 合成 | 選顏色、描稜線 | `HW_3.vhd` |
 | ⑧ VGA 輸出級 | 目前註解掉 | `HW_3.vhd` |
-| ⑨ HDMI 輸出級 | 轉成 [YCbCr](https://zh.wikipedia.org/zh-tw/YCbCr)，並設定 ADV7511 | `HW_3.vhd`、`HW_3_hdmi_cfg.vhd` |
+| ⑨ HDMI 輸出級 | 轉成 YCbCr，並設定 ADV7511 | `HW_3.vhd`、`HW_3_hdmi_cfg.vhd` |
 
 ## 3. 介面
 
@@ -48,12 +49,13 @@
 | 名稱 | 預設值 | 說明 |
 |---|---|---|
 | `PIX_DIV` | 4 | 像素率 = 100 MHz / `PIX_DIV`，至少 2 |
-| `H_*`、`V_*` | 640×480@60 | 畫面時序，見 §4 |
+| `H_ACTIVE`、`H_FP`、`H_SYNC`、`H_BP`（`V_*` 相同） | 640×480@60 | 可視、前廊、同步、後廊，見 §4 |
 | `R_X`、`R_Y`、`R_W`、`R_H`（G、B 相同） | 見 §6.1 | 色塊的左上角與寬高 |
 | `ANGLE_BITS` | 10 | 一圈分成 1024 步 |
 | `DEBOUNCE_CYCLES` | 2_000_000 | 去彈跳（20 ms） |
 | `HDMI_CFG_DELAY` | 2^24 | 每次設定 ADV7511 之前的等待（約 168 ms） |
-| `I2C_DIV` | 250 | [I2C](https://zh.wikipedia.org/zh-tw/I²C) 速度，250 為 100 kHz |
+| `I2C_DIV` | 250 | 四分之一個 SCL 週期的 clk 數，250 為 100 kHz |
+| `RED_BITS`、`GREEN_BITS`、`BLUE_BITS`（註解掉） | 1 | VGA 每色位元數，1 ~ 8 |
 | `SYNC_ACTIVE_LOW`、`BTN_ACTIVE_LOW`、`LED_ACTIVE_LOW` | true、false、false | 極性 |
 
 ### 3.2 Port
@@ -66,7 +68,7 @@
 | `hdmi_clk` | out | 25 MHz 像素時脈 |
 | `hdmi_d(23:0)` | out | D23..16 = Cb / Cr、D15..8 = Y、D7..0 = 0 |
 | `hdmi_hs`、`hdmi_vs` | out | 同步 |
-| `hdmi_scl`、`hdmi_sda` | out、inout | 設定 ADV7511 用的 I2C |
+| `hdmi_scl`、`hdmi_sda` | out、inout | 設定 ADV7511 用的 [I2C](https://zh.wikipedia.org/zh-tw/I²C) |
 | `led(7:0)` | out | 狀態，見 §7 |
 
 ## 4. 視訊時序
@@ -76,6 +78,8 @@
 | 水平（像素） | 640 | 16 | 96 | 48 | 800 |
 | 垂直（行） | 480 | 10 | 2 | 33 | 525 |
 
+前廊、同步、後廊是不顯示畫面的時間，螢幕靠其中的 hs、vs 判斷換行與換幀。hs、vs 都是低電位有效。
+
 標準像素時脈是 25.175 MHz，這裡用 25 MHz，幀率 59.5 Hz，一般螢幕都能接受。角度與係數只在[垂直遮沒](https://zh.wikipedia.org/zh-tw/垂直空白間隙)期間更新。
 
 ## 5. 多面體管線（`HW_3_solid`）
@@ -84,16 +88,20 @@
 
 用的是[光線投射](https://zh.wikipedia.org/zh-tw/光線投射)：每個像素當成一條往螢幕裡的光線，算它碰到每個面的深度。
 
-```text
-z_k = A_k + B_k·dx + C_k·dy          第 k 個面的深度，是像素座標的一次式
-
-打中形體  ⇔  max(正面 z_k) ≤ min(背面 z_k)
-看到的面  =  z_k 最大的正面
-離開的面  =  z_k 最小的背面（全息點雲會用到）
+```math
+z_k = A_k + B_k\, d_x + C_k\, d_y
 ```
 
+這是第 k 個面的深度，是像素座標 $`(d_x, d_y)`$ 的一次式。
+
+| 問題 | 判斷 |
+|---|---|
+| 有沒有打中形體 | $`\max(\text{正面 } z_k) \le \min(\text{背面 } z_k)`$ |
+| 看到哪個面 | $`z_k`$ 最大的正面 |
+| 從哪個面離開 | $`z_k`$ 最小的背面（全息點雲會用到） |
+
 - **每幀一次**：依旋轉角度算出每個面的 A、B、C 與打光後的顏色，在垂直遮沒內完成。
-- **每個像素**：每個面 2 個乘法、2 個加法，再比大小。每拍輸出一個像素。
+- **每個像素**：每個面 2 個乘法、2 個加法，再比大小。每個 `pix_ce` 輸出一個像素。
 
 | `SOLID` | 形體 | 面數 |
 |---|---|---|
@@ -115,7 +123,7 @@ z_k = A_k + B_k·dx + C_k·dy          第 k 個面的深度，是像素座標�
 | B | (426, 0) | 214 × 480 |
 
 - 預設把畫面直切三等分，不留黑。沒蓋到的地方是黑色。
-- **交界要落在偶數 x**：HDMI 每兩個像素共用一組色度，交界落在一對中間會出現色邊。
+- **交界要落在偶數 x**，否則 HDMI 輸出會有色邊，[原因見這裡](docs/hdmi.md#為什麼物件的邊界要在偶數-x)。640 不能被 3 整除，所以寬度取 214、212、214。
 
 ### 6.2 旋轉多面體模式
 
@@ -136,16 +144,16 @@ z_k = A_k + B_k·dx + C_k·dy          第 k 個面的深度，是像素座標�
 
 ### 6.4 VGA 輸出
 
-目前註解掉，標 `[VGA]`。外接 VGA 的步驟見 [README](README.md#上板)，色深與電阻見[實作細節 §6.4](docs/implementation.md#64-輸出與色深)。
+目前註解掉，標 `[VGA]`。外接 VGA 的步驟見 [README](README.md#外接-vga)，色深與電阻見[實作細節 §6.4](docs/implementation.md#64-輸出與色深)。
 
 ### 6.5 HDMI 輸出
 
-- 送 16 bit YCbCr [4:2:2](https://zh.wikipedia.org/zh-tw/色度抽樣) 給 ADV7511，再由它轉回 RGB。板子只接了 D23..D0，24 bit RGB 的紅色送不進去。
+- 送 16 bit [YCbCr 4:2:2](docs/hdmi.md#先看懂-ycbcr-422) 給板上的 HDMI 晶片 ADV7511，再由它轉回 RGB。板子只接了 D23..D0，24 bit RGB 的紅色送不進去。
 - 像素時脈在資料中間上升，setup 與 hold 各有半個像素。
 - 開機後用 I2C 設定 ADV7511，每約 170 ms 重寫一次。
 - 像素時脈只能是 100 MHz 的整數分之一，720p 要改用 MMCM。
 
-色彩轉換的係數與暫存器表見 [docs/hdmi.md](docs/hdmi.md)。
+名詞說明、色彩轉換的係數與暫存器表見 [docs/hdmi.md](docs/hdmi.md)。
 
 ## 7. 操作與 LED
 
@@ -170,4 +178,4 @@ Vivado 2018.3，xc7z020：5561 LUT（10.5%）、5605 FF（5.3%）、79 DSP（35.
 | R4 | 點雲逐像素比對點的位置；實心樣式有稜線、形狀外沒有雜點 |
 | R5 | 切換模式與樣式、轉速 ×8、反轉、暫停後畫面與 LED 都正確 |
 | R6 | 每一幀都和同一組角度算出的參考畫面一致 |
-| R7 | 每個像素的 YCbCr 值、像素時脈的相位、ADV7511 收到的設定；顏色以上板確認 |
+| R7 | 每個像素的 YCbCr 值、像素時脈的相位、ADV7511 收到的設定；顏色以[影片](https://youtu.be/mcsTjfCnu-A)確認 |

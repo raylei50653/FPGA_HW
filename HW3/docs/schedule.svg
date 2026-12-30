@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 330" width="1120" height="330" role="img" aria-label="每個面 62 拍的排程時間軸：乘累加器、除法器與其他邏輯在每一拍做什麼">
+  <style>
+    .box { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+    .reuse { fill: #dafbe1; stroke: #1a7f37; stroke-width: 1.2; }
+    .new { fill: #fbefff; stroke: #8250df; stroke-width: 1.2; }
+    .blue { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.2; }
+    .out { fill: #fff1e5; stroke: #bc4c00; stroke-width: 1.2; }
+    .off { fill: #ffffff; stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .grp { fill: none; stroke: #8c959f; stroke-width: 1; stroke-dasharray: 4 4; }
+    .t { font: 600 14px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #1f2328; text-anchor: middle; }
+    .s { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; text-anchor: middle; }
+    .l { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; }
+    .r { font: 12px "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; fill: #59636e; text-anchor: end; }
+    .e { fill: none; stroke: #59636e; stroke-width: 1.4; }
+    .d { fill: none; stroke: #59636e; stroke-width: 1.4; stroke-dasharray: 5 4; }
+    .ah { fill: #59636e; }
+    .bg { fill: #ffffff; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <path d="M130,52 V262" stroke="#d1d9e0" stroke-width="1"/>
+  <text class="s" x="137.75" y="44">0</text>
+  <path d="M207.5,52 V262" stroke="#d1d9e0" stroke-width="1"/>
+  <text class="s" x="215.25" y="44">5</text>
+  <path d="M285,52 V262" stroke="#d1d9e0" stroke-width="1"/>
+  <text class="s" x="292.75" y="44">10</text>
+  <path d="M362.5,52 V262" stroke="#d1d9e0" stroke-width="1"/>
+  <text class="s" x="370.25" y="44">15</text>
+  <path d="M440,52 V262" stroke="#d1d9e0" stroke-width="1"/>
+  <text class="s" x="447.75" y="44">20</text>
+  <path d="M517.5,52 V262" stroke="#d1d9e0" stroke-width="1"/>
+  <text class="s" x="525.25" y="44">25</text>
+  <path d="M595,52 V262" stroke="#d1d9e0" stroke-width="1"/>
+  <text class="s" x="602.75" y="44">30</text>
+  <path d="M672.5,52 V262" stroke="#d1d9e0" stroke-width="1"/>
+  <text class="s" x="680.25" y="44">35</text>
+  <path d="M750,52 V262" stroke="#d1d9e0" stroke-width="1"/>
+  <text class="s" x="757.75" y="44">40</text>
+  <path d="M827.5,52 V262" stroke="#d1d9e0" stroke-width="1"/>
+  <text class="s" x="835.25" y="44">45</text>
+  <path d="M905,52 V262" stroke="#d1d9e0" stroke-width="1"/>
+  <text class="s" x="912.75" y="44">50</text>
+  <path d="M982.5,52 V262" stroke="#d1d9e0" stroke-width="1"/>
+  <text class="s" x="990.25" y="44">55</text>
+  <path d="M1060,52 V262" stroke="#d1d9e0" stroke-width="1"/>
+  <text class="s" x="1067.75" y="44">60</text>
+  <text class="r" x="118" y="44">第幾拍</text>
+  <text class="r" x="118" y="95">乘累加器</text>
+  <rect x="130" y="70" width="15.5" height="40" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+  <rect x="145.5" y="70" width="15.5" height="40" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+  <rect x="161" y="70" width="15.5" height="40" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+  <rect x="176.5" y="70" width="15.5" height="40" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+  <rect x="192" y="70" width="15.5" height="40" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+  <rect x="238.5" y="70" width="15.5" height="40" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+  <rect x="254" y="70" width="15.5" height="40" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+  <rect x="269.5" y="70" width="15.5" height="40" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+  <rect x="285" y="70" width="15.5" height="40" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+  <rect x="300.5" y="70" width="15.5" height="40" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+  <rect x="331.5" y="70" width="15.5" height="40" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+  <rect x="347" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="362.5" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="378" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="393.5" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="409" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="455.5" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="471" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="486.5" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="533" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="548.5" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="564" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="579.5" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="595" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="641.5" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="657" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="672.5" y="70" width="15.5" height="40" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+  <rect x="781" y="70" width="15.5" height="40" fill="#dafbe1" stroke="#1a7f37" stroke-width="1"/>
+  <rect x="796.5" y="70" width="15.5" height="40" fill="#dafbe1" stroke="#1a7f37" stroke-width="1"/>
+  <rect x="812" y="70" width="15.5" height="40" fill="#dafbe1" stroke="#1a7f37" stroke-width="1"/>
+  <rect x="827.5" y="70" width="15.5" height="40" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+  <rect x="843" y="70" width="15.5" height="40" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+  <rect x="858.5" y="70" width="15.5" height="40" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+  <rect x="889.5" y="70" width="15.5" height="40" fill="#fff1e5" stroke="#bc4c00" stroke-width="1"/>
+  <rect x="905" y="70" width="15.5" height="40" fill="#fff1e5" stroke="#bc4c00" stroke-width="1"/>
+  <rect x="920.5" y="70" width="15.5" height="40" fill="#fff1e5" stroke="#bc4c00" stroke-width="1"/>
+  <rect x="936" y="70" width="15.5" height="40" fill="#fff1e5" stroke="#bc4c00" stroke-width="1"/>
+  <rect x="951.5" y="70" width="15.5" height="40" fill="#fff1e5" stroke="#bc4c00" stroke-width="1"/>
+  <rect x="967" y="70" width="15.5" height="40" fill="#fff1e5" stroke="#bc4c00" stroke-width="1"/>
+  <rect x="982.5" y="70" width="15.5" height="40" fill="#fff1e5" stroke="#bc4c00" stroke-width="1"/>
+  <rect x="998" y="70" width="15.5" height="40" fill="#fff1e5" stroke="#bc4c00" stroke-width="1"/>
+  <rect x="1013.5" y="70" width="15.5" height="40" fill="#fff1e5" stroke="#bc4c00" stroke-width="1"/>
+  <rect x="1029" y="70" width="15.5" height="40" fill="#fff1e5" stroke="#bc4c00" stroke-width="1"/>
+  <text class="s" x="207.5" y="127">① 法向量</text>
+  <text class="s" x="316" y="127">② n·L</text>
+  <text class="s" x="424.5" y="127">⑤ 切向量 t1</text>
+  <text class="s" x="610.5" y="127">⑤ 切向量 t2</text>
+  <text class="s" x="788.75" y="127">④ ABC</text>
+  <text class="s" x="858.5" y="127">② 顏色</text>
+  <text class="s" x="974.75" y="127">⑥ 面座標係數</text>
+  <text class="s" x="734.5" y="88">等除法</text>
+  <text class="s" x="734.5" y="104">算完</text>
+  <text class="r" x="118" y="175">除法器</text>
+  <rect x="347" y="150" width="434" height="40" fill="#ffebe9" stroke="#cf222e" stroke-width="1"/>
+  <text class="t" x="564" y="175">③ 算 1/|nz|，28 拍</text>
+  <text class="r" x="118" y="237">其他邏輯</text>
+  <rect x="331.5" y="212" width="15.5" height="40" fill="#ffebe9" stroke="#cf222e" stroke-width="1"/>
+  <rect x="393.5" y="212" width="31" height="40" fill="#fff8c5" stroke="#9a6700" stroke-width="1"/>
+  <rect x="874" y="212" width="15.5" height="40" fill="#dafbe1" stroke="#1a7f37" stroke-width="1"/>
+  <rect x="1075.5" y="212" width="15.5" height="40" fill="#fff1e5" stroke="#bc4c00" stroke-width="1"/>
+  <text class="s" x="339.25" y="269">分類</text>
+  <text class="s" x="409" y="269">夾值、亮度</text>
+  <text class="s" x="881.75" y="269">補正負號</text>
+  <text class="s" x="1083.25" y="269">寫表</text>
+  <text class="l" x="130" y="310">每一格是一拍。空白的格子是在等前面的結果：乘累加器送進去的運算要 3 拍後才讀得到。</text>
+</svg>

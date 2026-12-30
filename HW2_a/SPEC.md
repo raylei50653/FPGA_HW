@@ -55,9 +55,10 @@
 - reset 後是全暗並進入 `DIMMING`，下一拍就因「已最暗」轉到 `BRIGHTENING`，從暗開始漸亮。
 - `upbnd` 另有邊界保護：`upbnd1` 不超過 `MAX`、不低於 0，兩者和恆為 `MAX`。
 
-```text
-亮度序列：0, 1, …, MAX, MAX−1, …, 1, 0, 1, …（每階撐 1/STEP_HZ 秒，最亮與最暗各停一階）
-呼吸週期 = 2 × MAX / STEP_HZ = 2 × 30 / 30 = 2 s（單程 1 s）
+亮度依序走過 $`0, 1, \dots, \mathrm{MAX}, \mathrm{MAX}-1, \dots, 1, 0, 1, \dots`$ ，每階撐 1/`STEP_HZ` 秒，最亮與最暗各停一階。單程 1 s，一次呼吸：
+
+```math
+T = \frac{2 \times \mathrm{MAX}}{\mathrm{STEP\_HZ}} = \frac{2 \times 30}{30} = 2\,\text{s}
 ```
 
 ## 5. HW1 雙計數器 PWM（`HW_1_pwm`）
@@ -76,10 +77,14 @@
 | `COUNT1_STATE` | count1 由 0 數滿 `upbnd1` 個 clk | 亮 |
 | `COUNT2_STATE` | count2 由 0 數滿 `upbnd2` 個 clk | 暗 |
 
-```text
-PWM 週期 = upbnd1 + upbnd2 = MAX 個 clk      （預設 30 clk = 300 ns，約 3.33 MHz）
-duty     = upbnd1 / MAX                     （0 ~ 100%，共 MAX + 1 階）
+```math
+\begin{aligned}
+\text{PWM 週期} &= \mathrm{upbnd1} + \mathrm{upbnd2} = \text{MAX 個 clk} \\
+\mathrm{duty} &= \mathrm{upbnd1} / \mathrm{MAX}
+\end{aligned}
 ```
+
+預設 PWM 週期 30 clk = 300 ns，約 3.33 MHz。duty 是 0 ~ 100%，共 `MAX` + 1 階。
 
 - **上限為 0 的那一段直接跳過**：`upbnd1 = 0` 時整個週期全暗，`upbnd2 = 0` 時全亮，週期仍是 `MAX`。`upbnd2 = 0` 時由 count1 數滿產生 `pwm_end`。
 - **影子暫存器**：`pwm_end` 時把 `upbnd1` / `upbnd2` 鎖進內部的 `b1` / `b2`，整個週期只用這組值，不會產生殘缺脈波。同一拍決定下一週期從亮或暗開始。
@@ -95,8 +100,7 @@ duty     = upbnd1 / MAX                     （0 ~ 100%，共 MAX + 1 階）
 
 ## 7. Reset
 
-`reset = '1'` 時 FSM1 回到 `DIMMING`、`upbnd1 = 0`、`upbnd2 = MAX`；HW1 回到 `COUNT2_STATE`、`b1 = 0`、`b2 = MAX`，計數器歸零，LED 熄滅。
-放開 reset 的下一拍就是第一個 PWM 週期的開始。
+`reset = '1'` 時 FSM1 回到 `DIMMING`、`upbnd1 = 0`、`upbnd2 = MAX`；HW1 回到 `COUNT2_STATE`、`b1 = 0`、`b2 = MAX`，計數器歸零，LED 熄滅。放開 reset 的下一拍就是第一個 PWM 週期的開始。
 
 ## 8. 驗收
 
@@ -125,7 +129,7 @@ R1 由架構確認。
 | `reset` | BTNC（中間按鈕） | P16 | LVCMOS25 | 按下為高電位 |
 | `led` | LD0 | T22 | LVCMOS33 | 高電位點亮，`LED_ACTIVE_LOW = false` |
 
-## 10. 待確認
+## 10. 可以調整的地方
 
-- LED 能否跟得上約 3.33 MHz 的 PWM。跟不上時加大 `MAX`（階數變多、單程變長），或加 clk 致能前除頻。
-- `MAX`、`STEP_HZ` 是否有作業指定值（白板為每階撐 1/30 s）。
+- PWM 約 3.33 MHz。若 LED 跟不上，加大 `MAX`（階數變多、單程變長），或加 clk 致能前除頻。
+- `MAX`、`STEP_HZ` 照白板設定（每階撐 1/30 s），要改呼吸快慢就調這兩個。

@@ -6,8 +6,7 @@
 
 ![HW4 架構圖](architecture.png)
 
-左邊是板上輸入，經同步與[去彈跳](https://en.wikipedia.org/wiki/Switch#Contact_bounce)後變成單拍脈衝；中間的遊戲 [FSM](https://zh.wikipedia.org/zh-tw/有限狀態機) 以 1 ms 節拍推進球與判定計時；
-右邊依狀態選擇 LED 要顯示球還是分數長條。圖中圓圈編號對應原始碼區段：
+左邊是板上輸入，經同步與[去彈跳](https://en.wikipedia.org/wiki/Switch#Contact_bounce)後變成單拍脈衝；中間的遊戲 [FSM](https://zh.wikipedia.org/zh-tw/有限狀態機) 以 1 ms 節拍推進球與判定計時；右邊依狀態選擇 LED 要顯示球還是分數長條。圖中圓圈編號對應原始碼區段：
 
 | 編號 | 功能 | 檔案 | 主要訊號 | 章節 |
 |---|---|---|---|---|
@@ -20,32 +19,13 @@
 | ⑤ 1 Hz 閃爍 | 每 500 ms 翻轉一次，進入 POINT / OVER 時從「亮」開始 | `HW_4.vhd` | `blink_cnt`、`blink_on` | §6.2 |
 | ⑥ LED 輸出選擇 | 依狀態輸出球（one-hot）或分數長條，經暫存器輸出 | `HW_4.vhd` | `led_reg` | §6 |
 
-全部 process 由 `clk` 驅動，時序控制一律使用單拍致能脈衝（`tick_1ms`、`press_l`、`press_r`），
-不產生衍生時脈。程式只用基本寫法：沒有 function，process 內沒有 variable，每個 process 只管一組暫存器。
-回擊判定集中在 ④ 判定這一個組合邏輯 process；球的每個暫存器各有一個小 process，只寫「遇到哪個判定
-結果就怎麼改」，不再巢狀 if。③ FSM 與 ④ 計分只看單拍的 `lose`（接球方輸了）。
-組合邏輯只有兩個按鍵選擇：`press_rx`（接球方的按鍵）、`press_srv`（發球方的按鍵）。
+全部 process 由 `clk` 驅動，時序控制一律使用單拍致能脈衝（`tick_1ms`、`press_l`、`press_r`），不產生衍生時脈。程式只用基本寫法：沒有 function，process 內沒有 variable，每個 process 只管一組暫存器。回擊判定集中在 ④ 判定這一個組合邏輯 process；球的每個暫存器各有一個小 process，只寫「遇到哪個判定結果就怎麼改」，不再巢狀 if。③ FSM 與 ④ 計分只看單拍的 `lose`（接球方輸了）。組合邏輯只有兩個按鍵選擇：`press_rx`（接球方的按鍵）、`press_srv`（發球方的按鍵）。
 
 ## 3. 介面
 
+### 3.1 由 generic 算出的常數與限制
 
-### 3.1 Generic
-
-| 名稱 | 型別 | 預設值 | 說明 |
-|---|---|---|---|
-| `CLK_FREQ_HZ` | positive | 100_000_000 | 系統時脈頻率；必須是 1000 的倍數 |
-| `DEBOUNCE_MS` | positive | 20 | 去彈跳：按鈕需連續穩定的時間 |
-| `STEP_MS_SLOW` | positive | 500 | 慢速：球每移一格的時間（SW0 撥下） |
-| `STEP_MS_FAST` | positive | 250 | 快速：球每移一格的時間（SW0 撥上） |
-| `HIT_EARLY_MS` | natural | 250 | 判定窗：抵達邊界**前**可按的時間 |
-| `HIT_LATE_MS` | natural | 250 | 判定窗：抵達邊界**後**可按的時間（球停在邊界等待） |
-| `WIN_SCORE` | positive | 5 | 勝分，範圍 1 ~ 8（長條最多 8 顆） |
-| `BLINK_HALF_MS` | positive | 500 | 閃爍半週期；500 ms 即 1 Hz |
-| `SCORE_SHOW_MS` | positive | 2000 | POINT 狀態顯示分數的時間（閃 2 次） |
-| `LED_ACTIVE_LOW` | boolean | false | LED 低電位點亮時設為 true |
-| `BTN_ACTIVE_LOW` | boolean | false | 按鈕按下為低電位時設為 true |
-
-內部常數：
+Generic 見 [SPEC](../SPEC.md#31-generic)。內部常數：
 
 - `TICK_DIV = CLK_FREQ_HZ / 1000`：1 ms 節拍的除頻值。
 - `DEBOUNCE_CYCLES = DEBOUNCE_MS × TICK_DIV`：傳給 `HW_4_btn`。
@@ -64,7 +44,6 @@ Elaboration 時以 `assert` 檢查：
 
 ## 4. 遊戲規則
 
-
 ### 4.1 座標
 
 ```text
@@ -75,8 +54,7 @@ Elaboration 時以 `assert` 檢查：
 ```
 
 - `pos`（0 ~ 7）：球所在的 LED，`led(pos)` 點亮。
-- `to_left`：`'1'` 表示球往左（`pos` 遞增），此時**接球方**是左玩家；`'0'` 表示往右，接球方是右玩家。
-  接球方完全由 `to_left` 決定，不需要另外的暫存器。
+- `to_left`：`'1'` 表示球往左（`pos` 遞增），此時**接球方**是左玩家；`'0'` 表示往右，接球方是右玩家。接球方完全由 `to_left` 決定，不需要另外的暫存器。
 - 本規格假設 LD7 在板子左側、LD0 在右側；若實際相反，只要對調 `btn_l` / `btn_r` 腳位（§10）。
 
 ### 4.2 發球
@@ -90,8 +68,7 @@ Elaboration 時以 `assert` 檢查：
 
 ![回擊判定窗](hit_window.png)
 
-以 `t_rel` 表示「距離球抵達接球方邊界的時間」（ms，抵達瞬間為 0，之前為負）。接球方的按鍵依
-按下時的 `t_rel` 判定：
+以 `t_rel` 表示「距離球抵達接球方邊界的時間」（ms，抵達瞬間為 0，之前為負）。接球方的按鍵依按下時的 `t_rel` 判定：
 
 | 接球方按下時 | 結果 |
 |---|---|
@@ -104,8 +81,7 @@ Elaboration 時以 `assert` 檢查：
 - 已記下 `hit_pending` 後，同一趟再按忽略。
 - 非接球方（剛擊球、球正遠離的一方）按下一律忽略。
 - 無論早接或晚接，反向後球都在邊界再停一個 `step_ms` 才離開，回程的樣子不受按下時機影響。
-- 判定窗是固定時間，與球速無關（以時間判定，而不是以「球在哪一格」判定）。預設值下，快速時判定窗
-  在球進入邊界前一格（LD1 / LD6）的瞬間打開；慢速時在球到前一格的一半才打開。
+- 判定窗是固定時間，與球速無關（以時間判定，而不是以「球在哪一格」判定）。預設值下，快速時判定窗在球進入邊界前一格（LD1 / LD6）的瞬間打開；慢速時在球到前一格的一半才打開。
 
 ### 4.4 球速
 
@@ -139,14 +115,15 @@ Elaboration 時以 `assert` 檢查：
 
 `PLAY` 中的判定寫在 ④ 判定（組合邏輯 process），`press_rx` 為接球方的按鍵，每個 clk 依序檢查：
 
-```text
-if press_rx 且 −HIT_EARLY_MS ≤ t_rel < 0      → pend_set（另外獨立判斷，可與 advance 同一拍）
+| 順序 | 條件 | 結果 |
+|---|---|---|
+| 獨立判斷 | `press_rx` 且 $`-\mathrm{HIT\_EARLY\_MS} \le t_\text{rel} \lt 0`$ | `pend_set`：先記下，可與 `advance` 同一拍 |
+| 1 | `press_rx` 且 $`t_\text{rel} \lt -\mathrm{HIT\_EARLY\_MS}`$ | `foul`：早按 |
+| 2 | （`press_rx` 或 `hit_pending`）且 $`t_\text{rel} \ge 0`$ | `hit`：回擊；早接在抵達的下一拍生效 |
+| 3 | `tick_1ms` 且 $`t_\text{rel} = \mathrm{HIT\_LATE\_MS}`$ | `foul`：出界 |
+| 4 | `tick_1ms` | `advance`：推進 |
 
-if    press_rx 且 t_rel < −HIT_EARLY_MS           → foul（早按）
-elsif (press_rx 或 hit_pending) 且 t_rel ≥ 0     → hit（回擊；早接在抵達的下一拍生效）
-elsif tick_1ms 且 t_rel = HIT_LATE_MS            → foul（出界）
-elsif tick_1ms                                   → advance（推進）
-```
+順序 1 ~ 4 只會發生第一個成立的。
 
 `SERVE` 中發球方按下則 `serve`。球的暫存器各自依這些結果更新：
 
@@ -160,13 +137,10 @@ elsif tick_1ms                                   → advance（推進）
 | `pos` | — | — | `move` 時移一格 | 非 `PLAY` 時放到 `server` 那一端 |
 | `lose` | — | — | — | 每拍 = 上一拍的 `foul` |
 
-- `lose` 是暫存器輸出的單拍脈衝，③ FSM 與 ④ 計分在下一個 clk 才看到，所以得分比判定晚 1 clk（10 ns）。
-  這一拍 `state` 仍是 `PLAY`，④ 判定以 `lose = '0'` 為條件，不會再判定或推進。
-- `SERVE`、`POINT`、`OVER` 中 `pos` 放到 `server` 那一端：`POINT` / `OVER` 時 `server` 已是
-  得分方 / 勝方，也就是下一個發球方，所以回到 `SERVE` 的第一拍球就在正確位置。
+- `lose` 是暫存器輸出的單拍脈衝，③ FSM 與 ④ 計分在下一個 clk 才看到，所以得分比判定晚 1 clk（10 ns）。這一拍 `state` 仍是 `PLAY`，④ 判定以 `lose = '0'` 為條件，不會再判定或推進。
+- `SERVE`、`POINT`、`OVER` 中 `pos` 放到 `server` 那一端：`POINT` / `OVER` 時 `server` 已是得分方 / 勝方，也就是下一個發球方，所以回到 `SERVE` 的第一拍球就在正確位置。
 
 ## 6. LED 顯示
-
 
 ### 6.1 長條
 
@@ -187,22 +161,18 @@ POINT 只顯示得分方的分數，另一方的分數不顯示。
 
 - `blink_cnt` 每個 `tick_1ms` 加 1，到 `BLINK_HALF_MS − 1` 歸零並翻轉 `blink_on`。
 - `SERVE`、`PLAY` 中 `blink_cnt` 保持 0、`blink_on` 保持 `'1'`，所以進入 `POINT` 時一定從「亮」開始。
-- `SCORE_SHOW_MS` 是整數個閃爍週期（§3.1 的 assert），`POINT` 結束時 `blink_on` 剛好回到 `'1'`、
-  `blink_cnt` 回到 0，因此進入 `OVER` 時也從「亮」開始，不需要另外清除。
+- `SCORE_SHOW_MS` 是整數個閃爍週期（§3.1 的 assert），`POINT` 結束時 `blink_on` 剛好回到 `'1'`、`blink_cnt` 回到 0，因此進入 `OVER` 時也從「亮」開始，不需要另外清除。
 - 輸出 = 長條 AND `blink_on`；預設 0.5 s 亮、0.5 s 暗。
 
 ### 6.3 輸出
 
-`led_reg` 依狀態選擇：`SERVE` / `PLAY` 為 one-hot(`pos`)，`POINT` / `OVER` 為長條（`blink_on = '0'` 時全暗），
-經暫存器輸出避免組合邏輯毛刺；`LED_ACTIVE_LOW = true` 時輸出端再整個反相。
+`led_reg` 依狀態選擇：`SERVE` / `PLAY` 為 one-hot(`pos`)，`POINT` / `OVER` 為長條（`blink_on = '0'` 時全暗），經暫存器輸出避免組合邏輯毛刺；`LED_ACTIVE_LOW = true` 時輸出端再整個反相。
 
 ## 7. 計時
 
-
 ### 7.1 1 ms 節拍（①）
 
-`tick_cnt` 從 0 數到 `TICK_DIV − 1`，歸零那一拍輸出 `tick_1ms = '1'`。遊戲中所有時間（球速、
-判定窗、閃爍、POINT 長度）都以 `tick_1ms` 計數，模擬時改小 `CLK_FREQ_HZ` 即可整體縮短。
+`tick_cnt` 從 0 數到 `TICK_DIV − 1`，歸零那一拍輸出 `tick_1ms = '1'`。遊戲中所有時間（球速、判定窗、閃爍、POINT 長度）都以 `tick_1ms` 計數，模擬時改小 `CLK_FREQ_HZ` 即可整體縮短。
 
 ### 7.2 一趟移動與 `t_rel`
 
@@ -223,21 +193,16 @@ if pos ≠ 接球方邊界 then
     else step_cnt ← step_cnt + 1
 ```
 
-經過 `7 × step_ms` 個 tick 後，`pos` 剛好走到邊界且 `t_rel` 剛好為 0，兩者由同一個 tick 推進，
-不會錯開。到達邊界後 `pos` 不再移動，`t_rel` 繼續加到 `HIT_LATE_MS` 為止。
+經過 `7 × step_ms` 個 tick 後，`pos` 剛好走到邊界且 `t_rel` 剛好為 0，兩者由同一個 tick 推進，不會錯開。到達邊界後 `pos` 不再移動，`t_rel` 繼續加到 `HIT_LATE_MS` 為止。
 
-位寬：`t_rel` 範圍 −`TRAVEL × STEP_MS_SLOW` ~ `HIT_LATE_MS`（預設 −3500 ~ 250，13 bit 有號）；
-`step_cnt` 範圍 0 ~ `STEP_MS_SLOW − 1`（9 bit）；`wait_cnt` 0 ~ `SCORE_SHOW_MS − 1`（11 bit）。
+位寬：`t_rel` 範圍 −`TRAVEL × STEP_MS_SLOW` ~ `HIT_LATE_MS`（預設 −3500 ~ 250，13 bit 有號）；`step_cnt` 範圍 0 ~ `STEP_MS_SLOW − 1`（9 bit）；`wait_cnt` 0 ~ `SCORE_SHOW_MS − 1`（11 bit）。
 
 ### 7.3 誤差
 
 - 發出一趟發生在任意 clk，不一定對齊 tick，第一個 tick 可能不到 1 ms 就來，誤差 < 1 ms。
-- 去彈跳使按鍵脈衝比實際按下晚 `DEBOUNCE_MS`（20 ms）：脈衝落在 −250 ~ +250 ms 內，代表手指是在
-  −270 ~ +230 ms 之間按下的，判定窗整體往前移了 20 ms。需要以手指時間完全對稱時，可把
-  `HIT_EARLY_MS` 減、`HIT_LATE_MS` 加 `DEBOUNCE_MS`；目前不補償。
+- 去彈跳使按鍵脈衝比實際按下晚 `DEBOUNCE_MS`（20 ms）：脈衝落在 −250 ~ +250 ms 內，代表手指是在 −270 ~ +230 ms 之間按下的，判定窗整體往前移了 20 ms。需要以手指時間完全對稱時，可把 `HIT_EARLY_MS` 減、`HIT_LATE_MS` 加 `DEBOUNCE_MS`；目前不補償。
 
 ## 8. 按鈕與開關
-
 
 ### 8.1 操作對照
 
@@ -253,26 +218,20 @@ if pos ≠ 接球方邊界 then
 `HW_4_btn` 沿用 `HW3/src/HW_3_btn.vhd` 的電路（只改實體名稱）：
 
 1. **極性與同步**：依 `BTN_ACTIVE_LOW` 反相後經兩級正反器。
-2. **去彈跳**：同步後的值與 `stable` 不同時開始計數，連續 `DEBOUNCE_CYCLES` 個 clk 不同才更新
-   `stable`；中途變回來就重數。
+2. **去彈跳**：同步後的值與 `stable` 不同時開始計數，連續 `DEBOUNCE_CYCLES` 個 clk 不同才更新 `stable`；中途變回來就重數。
 3. **按下脈衝**：`stable` 由 0 變 1 的那一拍輸出 `press = '1'`；放開不觸發，按住不重複。
 
 一直按住按鈕只會產生一個脈衝，所以「按住不放」無法通過判定窗，必須抓時機按。
 
-SW0 是電位而非動作，只經兩級同步成 `sw_speed_s`，不需去彈跳：它只在發球瞬間被取樣一次，
-撥動時的彈跳最多讓那一球是快速或慢速。
+SW0 是電位而非動作，只經兩級同步成 `sw_speed_s`，不需去彈跳：它只在發球瞬間被取樣一次，撥動時的彈跳最多讓那一球是快速或慢速。
 
 ## 9. Reset 行為
 
-`reset = '1'` 時：`state = SERVE`、`server = '1'`（左發）、`pos = 7`、`score_l = score_r = 0`、
-`step_ms = STEP_MS_SLOW`、`hit_pending = '0'`，所有計數器歸零，`blink_on = '1'`；
-LED 輸出為 reset 後第一拍的 SERVE 畫面（LD7 亮）。按鈕介面的 `stable` 清為 0。
+`reset = '1'` 時：`state = SERVE`、`server = '1'`（左發）、`pos = 7`、`score_l = score_r = 0`、`step_ms = STEP_MS_SLOW`、`hit_pending = '0'`，所有計數器歸零，`blink_on = '1'`；LED 輸出為 reset 後第一拍的 SERVE 畫面（LD7 亮）。按鈕介面的 `stable` 清為 0。
 
 ## 10. 驗證計畫（`HW_4_tb`）
 
-模擬時覆寫 generic 以縮短時間：`CLK_FREQ_HZ = 10_000`（1 ms = 10 clk）、`DEBOUNCE_MS = 2`、
-`STEP_MS_SLOW = 20`、`STEP_MS_FAST = 10`、`HIT_EARLY_MS = 10`、`HIT_LATE_MS = 10`、
-`BLINK_HALF_MS = 5`、`SCORE_SHOW_MS = 20`、`WIN_SCORE = 3`。
+模擬時覆寫 generic 以縮短時間：`CLK_FREQ_HZ = 10_000`（1 ms = 10 clk）、`DEBOUNCE_MS = 2`、`STEP_MS_SLOW = 20`、`STEP_MS_FAST = 10`、`HIT_EARLY_MS = 10`、`HIT_LATE_MS = 10`、`BLINK_HALF_MS = 5`、`SCORE_SHOW_MS = 20`、`WIN_SCORE = 3`。
 
 - 測試檔以「球抵達邊界的時刻」為基準，換算 `DEBOUNCE_MS` 延遲後在指定的 `t_rel` 按下按鈕。
 - `state`、`t_rel`、`step_ms` 等內部訊號以 [VHDL](https://zh.wikipedia.org/zh-tw/VHDL)-2008 external name 讀取，因此測試檔需以 VHDL 2008 編譯。
@@ -303,20 +262,12 @@ LED 輸出為 reset 後第一拍的 SERVE 畫面（LD7 亮）。按鈕介面的 
 | 按住不放 | 判定窗打開前就按住不放：判早按；之後一直按住也不會再產生按鍵 |
 | 極性 | `LED_ACTIVE_LOW = true` 時輸出反相，兩版行為相同 |
 
-## 12. 待確認
+## 12. 可以調整的地方
 
 | 項目 | 目前規格 | 說明 |
 |---|---|---|
-| LED 左右順序 | LD7 在左、LD0 在右 | 上板確認；相反時對調 `btn_l` / `btn_r` 腳位 |
+| LED 左右順序 | LD7 在左、LD0 在右 | 板子方向相反時對調 `btn_l` / `btn_r` 腳位 |
 | 早按 | 判輸 | 若改成忽略，按鈕亂按也不會輸 |
 | 球速 | SW0 二選一：500 / 250 ms，發球時取樣 | 也可改成對打中逐次加速，或判定窗隨球速縮小 |
 | 勝分 | `WIN_SCORE = 5` | 範圍 1 ~ 8 |
 | 失分方分數 | POINT 不顯示 | 需要時可在另一端以暗亮度（[PWM](https://zh.wikipedia.org/zh-tw/脈衝寬度調變)）顯示 |
-
-## 13. 進度
-
-- [x] 規格（`SPEC.md`）
-- [x] 設計原始碼、測試檔（GHDL：`HW_4_tb PASS`）
-- [x] Vivado 2018.3 實作：168 LUT、138 FF，WNS +2.9 ns
-- [ ] 上板確認 LED 左右順序（LD7 是否在左）
-- [ ] 上板試玩，調整球速與判定窗

@@ -8,8 +8,7 @@
 
 ### 4.1 座標與物件
 
-座標原點在左上角，x 往右、y 往下，範圍 x 0 ~ 639、y 0 ~ 479。每個物件都是矩形，`x0 ≤ x < x1 且
-y0 ≤ y < y1` 時蓋到這個像素。
+座標原點在左上角，x 往右、y 往下，範圍 x 0 ~ 639、y 0 ~ 479。每個物件都是矩形，`x0 ≤ x < x1 且 y0 ≤ y < y1` 時蓋到這個像素。
 
 | 物件 | x 範圍 | y 範圍 | 顏色 | 說明 |
 |---|---|---|---|---|
@@ -49,13 +48,11 @@ y0 ≤ y < y1` 時蓋到這個像素。
 球 > 左球拍 > 右球拍 > 分數 > 中線 > 上下牆 > 背景（黑）
 ```
 
-球會飛過分數與中線，畫在最上層。球拍與牆不會重疊（球拍限制在 `PAD_Y_MIN` ~ `PAD_Y_MAX`），分數與中線
-也不重疊，所以實際上只有「球蓋過別的東西」這一種情況。
+球會飛過分數與中線，畫在最上層。球拍與牆不會重疊（球拍限制在 `PAD_Y_MIN` ~ `PAD_Y_MAX`），分數與中線也不重疊，所以實際上只有「球蓋過別的東西」這一種情況。
 
 ### 4.3 七段數字
 
-每個數字是 32 × 56 像素的格子，筆畫粗 8 像素，用 7 個矩形組成，不需要字型 ROM。以格子左上角
-(X, Y) 為原點：
+每個數字是 32 × 56 像素的格子，筆畫粗 8 像素，用 7 個矩形組成，不需要字型 ROM。以格子左上角 (X, Y) 為原點：
 
 ![七段數字](digit.png)
 
@@ -75,17 +72,14 @@ y0 ≤ y < y1` 時蓋到這個像素。
 |---|---|---|---|---|---|---|---|---|---|---|
 | `gfedcba` | `0111111` | `0000110` | `1011011` | `1001111` | `1100110` | `1101101` | `1111101` | `0000111` | `1111111` | `1101111` |
 
-POINT 時得分方的數字、OVER 時勝方的數字跟著 `blink_on` 閃爍（`blink_on = '0'` 時不畫），另一方的數字
-照常顯示。
+POINT 時得分方的數字、OVER 時勝方的數字跟著 `blink_on` 閃爍（`blink_on = '0'` 時不畫），另一方的數字照常顯示。
 
 ### 4.4 HDMI 4:2:2 與偶數座標
 
-[HDMI](https://zh.wikipedia.org/zh-tw/HDMI) 送的是 [YCbCr](https://zh.wikipedia.org/zh-tw/YCbCr) [4:2:2](https://zh.wikipedia.org/zh-tw/色度抽樣)，每對像素（偶、奇）共用一組色度（HW3 SPEC §6.1、§6.5）。物件的左右邊界若
-落在一對中間，邊緣那個像素會帶到隔壁的顏色。所以**所有物件的 x 邊界都是偶數**：
+[HDMI](https://zh.wikipedia.org/zh-tw/HDMI) 送的是 [YCbCr](https://zh.wikipedia.org/zh-tw/YCbCr) [4:2:2](https://zh.wikipedia.org/zh-tw/色度抽樣)，每對像素（偶、奇）共用一組色度（HW3 SPEC §6.1、§6.5）。物件的左右邊界若落在一對中間，邊緣那個像素會帶到隔壁的顏色。所以**所有物件的 x 邊界都是偶數**：
 
 - 表 §4.1 的 x 邊界（0、32、44、256、264、280、288、318、322、352、…、596、608、640）都是偶數。
-- 球寬 12 是偶數，球的 x 從偶數（`HIT_L_X = 44`、`HIT_R_X = 584`）出發，每幀加減偶數的 `spd`，撞到球拍時也拉回偶數，
-  所以 `ball_x` 永遠是偶數（§3.1 的 assert 保證 `VX_*` 是偶數）。
+- 球寬 12 是偶數，球的 x 從偶數（`HIT_L_X = 44`、`HIT_R_X = 584`）出發，每幀加減偶數的 `spd`，撞到球拍時也拉回偶數，所以 `ball_x` 永遠是偶數（§3.1 的 assert 保證 `VX_*` 是偶數）。
 - y 方向沒有這個限制，`vy`、`PADDLE_SPEED` 可以是奇數。
 
 ## 5. 遊戲規則
@@ -95,11 +89,11 @@ POINT 時得分方的數字、OVER 時勝方的數字跟著 `blink_on` 閃爍（
 
 每個 `frame_tick`，兩支球拍各自依鍵盤上下鍵的電位移動（左 W / S，右 ↑ / ↓，§12.3）：
 
-```text
-只按上鍵：pad_y ← max(pad_y − PADDLE_SPEED, PAD_Y_MIN)     往上
-只按下鍵：pad_y ← min(pad_y + PADDLE_SPEED, PAD_Y_MAX)     往下
-都沒按，或上下同時按：不動
-```
+| 按鍵 | 球拍上緣 `pad_y` 的下一個值 |
+|---|---|
+| 只按上鍵 | $`\max(\mathrm{pad\_y} - \mathrm{PADDLE\_SPEED},\; \mathrm{PAD\_Y\_MIN})`$ |
+| 只按下鍵 | $`\min(\mathrm{pad\_y} + \mathrm{PADDLE\_SPEED},\; \mathrm{PAD\_Y\_MAX})`$ |
+| 都沒按，或上下同時按 | 不動 |
 
 - 碰到牆就停在牆邊。
 - 球拍在任何狀態都會動；發球鍵和上下鍵分開，發球前可以先把球拍移到想發球的位置。
@@ -124,17 +118,19 @@ POINT 時得分方的數字、OVER 時勝方的數字跟著 `blink_on` 閃爍（
 
 PLAY 中每個 `frame_tick`，先算出下一個位置：
 
-```text
-nx = ball_x − spd   （to_left = '1'）    或   ball_x + spd   （to_left = '0'）
-ny = ball_y + vy
+```math
+\begin{aligned}
+n_x &= \begin{cases} \mathrm{ball\_x} - \mathrm{spd} & \text{往左（}\mathrm{to\_left} = 1\text{）} \\ \mathrm{ball\_x} + \mathrm{spd} & \text{往右（}\mathrm{to\_left} = 0\text{）} \end{cases} \\[4pt]
+n_y &= \mathrm{ball\_y} + v_y
+\end{aligned}
 ```
 
 `ny` 超出球場時貼回牆邊，垂直方向反向：
 
-```text
-if    ny < BALL_Y_MIN then ny ← BALL_Y_MIN;  vy ← −vy
-elsif ny > BALL_Y_MAX then ny ← BALL_Y_MAX;  vy ← −vy
-```
+| 條件 | `ny` | `vy` |
+|---|---|---|
+| $`n_y \lt \mathrm{BALL\_Y\_MIN}`$ （撞上牆） | 貼回 `BALL_Y_MIN` | 反向 |
+| $`n_y \gt \mathrm{BALL\_Y\_MAX}`$ （撞下牆） | 貼回 `BALL_Y_MAX` | 反向 |
 
 貼回牆邊而不是鏡射，球在牆邊會少走幾個像素，看不出差別，電路比較簡單。
 
@@ -142,14 +138,12 @@ elsif ny > BALL_Y_MAX then ny ← BALL_Y_MAX;  vy ← −vy
 
 ![擊球判定](hit_zone.png)
 
-擊球看的是**這一幀球有沒有穿過球拍的擊球面**，而不是球和球拍是否重疊。球一幀最多走 `VX_MAX`（12）
-像素，和球拍一樣寬：只看重疊的話，球可能已經陷進球拍一大半才判到；`VX_MAX` 再調大就可能整個穿過去。
-以左球拍為例（球往左）：
+擊球看的是**這一幀球有沒有穿過球拍的擊球面**，而不是球和球拍是否重疊。球一幀最多走 `VX_MAX`（12）像素，和球拍一樣寬：只看重疊的話，球可能已經陷進球拍一大半才判到；`VX_MAX` 再調大就可能整個穿過去。以左球拍為例（球往左）：
 
-```text
-穿過擊球面： ball_x ≥ HIT_L_X  且  nx < HIT_L_X
-垂直有重疊： ny + 12 > pad_l_y  且  ny < pad_l_y + 96
-```
+| 條件 | 算式 |
+|---|---|
+| 穿過擊球面 | $`\mathrm{ball\_x} \ge \mathrm{HIT\_L\_X}`$ 且 $`n_x \lt \mathrm{HIT\_L\_X}`$ |
+| 垂直有重疊 | $`n_y + 12 \gt \mathrm{pad\_l\_y}`$ 且 $`n_y \lt \mathrm{pad\_l\_y} + 96`$ |
 
 兩個條件都成立就是**擊球**：
 
@@ -158,8 +152,7 @@ elsif ny > BALL_Y_MAX then ny ← BALL_Y_MAX;  vy ← −vy
 - `vy ← BOUNCE_VY(zone)`（§5.5）
 - 加速（§5.6）
 
-右球拍同理（球往右）：擊球面是 `HIT_R_X`（584），條件為 `ball_x ≤ HIT_R_X 且 nx > HIT_R_X`，擊球後
-`ball_x ← HIT_R_X`、`to_left ← '1'`。
+右球拍同理（球往右）：擊球面是 `HIT_R_X`（584），條件為 `ball_x ≤ HIT_R_X 且 nx > HIT_R_X`，擊球後 `ball_x ← HIT_R_X`、`to_left ← '1'`。
 
 沒有擊球時：
 
@@ -177,8 +170,8 @@ elsif ny > BALL_Y_MAX then ny ← BALL_Y_MAX;  vy ← −vy
 
 擊球時依「球的中心落在球拍的哪一段」決定 `vy`。球拍 96 像素分成 8 段，每段 12 像素（`ZONE_H`）：
 
-```text
-zone = (ny + 6 − pad_y) / 12     取整數部分，再限制在 0 ~ 7
+```math
+\mathrm{zone} = \left\lfloor \frac{n_y + 6 - \mathrm{pad\_y}}{12} \right\rfloor \quad \text{再限制在 0 ~ 7}
 ```
 
 電路不做除法，而是和 12、24、…、84 這 7 個門檻比較（`zone_raw < 12` 為 0、`< 24` 為 1……其餘為 7）。
@@ -203,8 +196,7 @@ zone = (ny + 6 − pad_y) / 12     取整數部分，再限制在 0 ~ 7
   ```
 
   預設每回擊 2 次加速 2 像素／幀：慢速發球 4 → 6 → 8 → 10 → 12，第 8 次回擊後到上限。
-- **計分**：失分方的對手加 1 分，`score_l`、`score_r` 範圍 0 ~ `WIN_SCORE`（4 bit），並設
-  `server ← 得分方`。
+- **計分**：失分方的對手加 1 分，`score_l`、`score_r` 範圍 0 ~ `WIN_SCORE`（4 bit），並設 `server ← 得分方`。
 - 進入 POINT 後顯示 `SCORE_SHOW_FRAMES` 幀；結束時：
   - 得分方分數 = `WIN_SCORE` → OVER；
   - 否則 → SERVE，由得分方發球。
@@ -242,31 +234,32 @@ press_l = '1' → req_l ← '1'          （press_r、req_r 同理）
 frame_tick 處理完 → req_l ← '0'
 ```
 
-`req_*` 只用在發球（SERVE）與重新開局（OVER）；其他狀態的按下事件在下一個 `frame_tick` 被清掉、
-不影響任何東西。球拍看的是鍵盤上下鍵的電位（`up_*`、`dn_*`），不需要鎖存。
+`req_*` 只用在發球（SERVE）與重新開局（OVER）；其他狀態的按下事件在下一個 `frame_tick` 被清掉、不影響任何東西。球拍看的是鍵盤上下鍵的電位（`up_*`、`dn_*`），不需要鎖存。
 
-`frame_tick` 是 `HW_5_timing` 的 `frame_start` 與 `pix_ce` 的交集（同 HW3），落在 `y = 480`、
-`x = 0`，也就是最後一條可視行畫完之後。此時畫面合成不再讀物件座標，直到 45 行之後的下一幀第一行，
-所以座標在整幀可視期間都不變。
+`frame_tick` 是 `HW_5_timing` 的 `frame_start` 與 `pix_ce` 的交集（同 HW3），落在 `y = 480`、`x = 0`，也就是最後一條可視行畫完之後。此時畫面合成不再讀物件座標，直到 45 行之後的下一幀第一行，所以座標在整幀可視期間都不變。
 
 ### 7.2 組合邏輯判斷
 
 和 HW4 一樣，判斷集中在一個組合邏輯 process，依目前的暫存器算出這一幀的事件：
 
-```text
-nx、ny、vy_wall              §5.3：下一位置與撞牆後的 vy
-hit_l = to_left 且 穿過左擊球面 且 與左球拍垂直重疊
-hit_r = not to_left 且 穿過右擊球面 且 與右球拍垂直重疊
-miss_l = to_left 且 not hit_l 且 nx ≤ 0
-miss_r = not to_left 且 not hit_r 且 nx ≥ OUT_R_X
-zone                         §5.5
+先算出球這一幀的情況（`nx`、`ny`、`vy_wall` 見 §5.3，`zone` 見 §5.5）：
 
-serve = SERVE 且 ((server = 左 且 req_l) 或 (server = 右 且 req_r))
-hit   = PLAY 且 (hit_l 或 hit_r)
-lose  = PLAY 且 (miss_l 或 miss_r)
-move  = PLAY 且 not hit 且 not lose
-again = OVER 且 (req_l 或 req_r)
-```
+| 訊號 | 條件 |
+|---|---|
+| `hit_l` | `to_left`，穿過左擊球面，且與左球拍垂直重疊 |
+| `hit_r` | 不是 `to_left`，穿過右擊球面，且與右球拍垂直重疊 |
+| `miss_l` | `to_left`，沒有 `hit_l`，且 `nx` ≤ 0 |
+| `miss_r` | 不是 `to_left`，沒有 `hit_r`，且 `nx` ≥ `OUT_R_X` |
+
+再依狀態決定發生哪個事件：
+
+| 事件 | 狀態 | 條件 |
+|---|---|---|
+| `serve` | SERVE | 發球方按下：`server` = 左 且 `req_l`，或 `server` = 右 且 `req_r` |
+| `hit` | PLAY | `hit_l` 或 `hit_r` |
+| `lose` | PLAY | `miss_l` 或 `miss_r` |
+| `move` | PLAY | 沒有 `hit` 也沒有 `lose` |
+| `again` | OVER | `req_l` 或 `req_r` |
 
 以上全部再和 `frame_tick` 取 AND 才生效。
 
@@ -292,9 +285,7 @@ again = OVER 且 (req_l 或 req_r)
 - SERVE 中 `ball_y` 取的是**這一幀移動前**的 `pad_y`，比球拍晚一幀，看不出來。
 - POINT、OVER 中不畫球，`ball_x`、`ball_y` 不更新；回到 SERVE 的第一個 `frame_tick` 就會黏回發球方球拍。
 
-位寬：`ball_x` 0 ~ 628（10 bit，計算 `nx` 時用 11 bit 有號）、`ball_y` 8 ~ 460（9 bit）、
-`pad_*_y` 8 ~ 376（9 bit）、`vy` −4 ~ +4（4 bit 有號）、`spd` 0 ~ 32（6 bit）、
-`wait_cnt` 0 ~ `SCORE_SHOW_FRAMES − 1`（7 bit）。
+位寬：`ball_x` 0 ~ 628（10 bit，計算 `nx` 時用 11 bit 有號）、`ball_y` 8 ~ 460（9 bit）、`pad_*_y` 8 ~ 376（9 bit）、`vy` −4 ~ +4（4 bit 有號）、`spd` 0 ~ 32（6 bit）、`wait_cnt` 0 ~ `SCORE_SHOW_FRAMES − 1`（7 bit）。
 
 ## 8. 畫面合成（⑦）
 
@@ -302,9 +293,7 @@ again = OVER 且 (req_l 或 req_r)
 
 ![畫面合成的兩級管線](compose_pipeline.png)
 
-- R1：每個物件的判斷都是 `x0 ≤ x < x1 且 y0 ≤ y < y1`。七段數字先判斷像素落在哪幾段，再和
-  `SEG(score)` 的對應位元 AND，最後 OR 起來；`blink_on`、`state` 也在這一級決定要不要畫。
+- R1：每個物件的判斷都是 `x0 ≤ x < x1 且 y0 ≤ y < y1`。七段數字先判斷像素落在哪幾段，再和 `SEG(score)` 的對應位元 AND，最後 OR 起來；`blink_on`、`state` 也在這一級決定要不要畫。
 - R2：一個優先順序多工器，把 R1 的旗標轉成 RGB888。
 - 拆成兩級讓每一級只有一層比較或一層多工器，100 MHz 下不需要 multicycle 約束（HW3 §8 同樣做法）。
-- `stream_rgb`、`stream_de`、`stream_hs`、`stream_vs` 比時序產生器晚 2 個像素，彼此對齊；這組視訊串流
-  和 HW3 的 `stream_*` 介面相同，直接接到 ⑧。
+- `stream_rgb`、`stream_de`、`stream_hs`、`stream_vs` 比時序產生器晚 2 個像素，彼此對齊；這組視訊串流和 HW3 的 `stream_*` 介面相同，直接接到 ⑧。

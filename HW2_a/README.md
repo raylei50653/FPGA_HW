@@ -1,7 +1,6 @@
 # HW2_a 呼吸燈（白板架構版）
 
-照課堂白板的架構做單色呼吸燈：FSM1 決定要變亮還是變暗，HW1 的雙計數器負責產生 [PWM](https://zh.wikipedia.org/zh-tw/脈衝寬度調變)。
-LED 1 秒漸亮、1 秒漸暗，亮度共 31 階。
+照課堂白板的架構做單色呼吸燈：FSM1 決定要變亮還是變暗，HW1 的雙計數器負責產生 [PWM](https://zh.wikipedia.org/zh-tw/脈衝寬度調變)。LED 1 秒漸亮、1 秒漸暗，亮度共 31 階。
 
 需求與設計見 [SPEC.md](SPEC.md)。8 顆 LED、可用按鈕切換模式的版本在 [HW2](../HW2/README.md)。
 
@@ -28,7 +27,9 @@ LED 1 秒漸亮、1 秒漸暗，亮度共 31 階。
 .\Manage-FPGA.ps1 open HW2_a
 ```
 
-有兩個測試檔：
+上板：在 Vivado 按 Generate Bitstream，完成後用 Hardware Manager 燒錄。
+
+模擬有兩個測試檔：
 
 - `HW_2_a_tb`：看波形用，Run Behavioral Simulation 預設跑這個（11700 ns）。要看哪些訊號見 SPEC §8，可從 Scope 拖進波形。
 - `HW_2_a_check_tb`：自動檢查。把它設成 sim_1 的 top 後執行 `run all`，會印出 PASS / FAIL。

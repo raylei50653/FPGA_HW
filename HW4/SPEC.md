@@ -52,7 +52,7 @@
 | `DEBOUNCE_MS` | 20 | 去彈跳時間 |
 | `LED_ACTIVE_LOW`、`BTN_ACTIVE_LOW` | false | LED、按鈕極性 |
 
-不合理的組合（例如快速比慢速慢）會在合成或模擬開始時報錯，條件見[設計細節 §3.1](docs/design.md#31-generic)。
+不合理的組合（例如快速比慢速慢）會在合成或模擬開始時報錯，條件見[設計細節 §3.1](docs/design.md#31-由-generic-算出的常數與限制)。
 
 ### 3.2 Port
 
@@ -175,12 +175,12 @@ reset 後左方先發，之後由得分方發。只有發球方的按鈕有效�
 | Port | 板上元件 | 腳位 | IOSTANDARD |
 |---|---|---|---|
 | `clk` | System clock 100 MHz | Y9 | LVCMOS33 |
-| `reset` | BTNC | P16 | LVCMOS25 |
-| `btn_l` | BTNL | N15 | LVCMOS25 |
-| `btn_r` | BTNR | R18 | LVCMOS25 |
+| `reset` | BTNC（中） | P16 | LVCMOS25 |
+| `btn_l` | BTNL（左） | N15 | LVCMOS25 |
+| `btn_r` | BTNR（右） | R18 | LVCMOS25 |
 | `sw_speed` | SW0 | F22 | LVCMOS25 |
 | `led(0)` ~ `led(7)` | LD0 ~ LD7 | T22 / T21 / U22 / U21 / V22 / W22 / U19 / U14 | LVCMOS33 |
 
 實作結果（Vivado 2018.3）：168 LUT、138 FF，WNS +2.9 ns，沒有 latch。
 
-待確認的項目與進度見[設計細節 §12](docs/design.md#12-待確認)。
+可以調整的規則見[設計細節 §12](docs/design.md#12-可以調整的地方)。

@@ -10,10 +10,10 @@
 
 | 輸入 | 功能 |
 |---|---|
-| BTNL | 左玩家發球、回擊 |
-| BTNR | 右玩家發球、回擊 |
+| BTNL（左） | 左玩家發球、回擊 |
+| BTNR（右） | 右玩家發球、回擊 |
 | SW0 | 球速：撥下慢（每格 500 ms）、撥上快（每格 250 ms），發球時決定 |
-| BTNC | reset：比分歸零，左方發球 |
+| BTNC（中） | reset：比分歸零，左方發球 |
 
 1. 開始時 LD7 恆亮，左方按 BTNL 發球，球往右移。
 2. 球到達邊界的前後 **250 ms** 內按下按鈕才算擊中。太早按或沒按都算輸，對方得 1 分。
@@ -38,7 +38,9 @@
 .\Manage-FPGA.ps1 open HW4
 ```
 
-不開 Vivado 也可以用 GHDL 跑測試檔，結束時印出 PASS / FAIL（安裝：`winget install --id ghdl.ghdl.ucrt64.mcode -e`）：
+上板：在 Vivado 按 Generate Bitstream，完成後用 Hardware Manager 燒錄。
+
+模擬：不開 Vivado 也可以用 GHDL 跑測試檔，結束時印出 PASS / FAIL（安裝：`winget install --id ghdl.ghdl.ucrt64.mcode -e`）：
 
 ```powershell
 .\HW4\Run-GHDL.ps1

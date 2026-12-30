@@ -48,19 +48,19 @@
   <rect class="box" x="20" y="40" width="220" height="200" rx="6"/>
   <text class="t" x="130" y="62">板上按鈕</text>
   <circle class="btn" cx="130" cy="96" r="22"/>
-  <text class="m" x="130" y="92" text-anchor="middle">S5</text>
+  <text class="m" x="130" y="92" text-anchor="middle">BTNU</text>
   <text class="b" x="130" y="106">模式</text>
   <circle class="btn" cx="78" cy="148" r="22"/>
-  <text class="m" x="78" y="144" text-anchor="middle">S7</text>
+  <text class="m" x="78" y="144" text-anchor="middle">BTNL</text>
   <text class="b" x="78" y="158">停留</text>
   <circle class="btn" cx="130" cy="148" r="22"/>
-  <text class="m" x="130" y="144" text-anchor="middle">S6</text>
+  <text class="m" x="130" y="144" text-anchor="middle">BTNC</text>
   <text class="b" x="130" y="158">reset</text>
   <circle class="btn" cx="182" cy="148" r="22"/>
-  <text class="m" x="182" y="144" text-anchor="middle">S8</text>
+  <text class="m" x="182" y="144" text-anchor="middle">BTNR</text>
   <text class="b" x="182" y="158">呼吸</text>
   <circle class="off" cx="130" cy="200" r="22"/>
-  <text class="m" x="130" y="196" text-anchor="middle">S9</text>
+  <text class="m" x="130" y="196" text-anchor="middle">BTND</text>
   <text class="s" x="130" y="210">未用</text>
 
   <!-- ③④ 按鈕處理 -->

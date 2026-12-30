@@ -7,7 +7,7 @@
 | 編號 | 需求 |
 |---|---|
 | R1 | 8 顆 LED 以 [PWM](https://zh.wikipedia.org/zh-tw/脈衝寬度調變) 平滑地漸亮、漸暗，週期固定約 2 s，看不出閃爍 |
-| R2 | 三種模式：8 顆同步呼吸、亮光往右流、亮光往左流 |
+| R2 | 三種模式：8 顆同步呼吸、亮光由 LD0 流向 LD7、由 LD7 流向 LD0 |
 | R3 | 最亮停留可選 0%、25%、50%、75%，改變時呼吸週期不變 |
 | R4 | 可切換呼吸與恆亮，切換時亮度不跳變 |
 | R5 | 按鈕短按換下一項、長按 1 s 回預設，抖動不會誤觸 |
@@ -62,8 +62,8 @@
 
 ## 4. PWM
 
-```text
-PWM 頻率 = CLK_FREQ_HZ / (PWM_DIV × 2^PWM_BITS) ≈ 1 kHz
+```math
+f_\mathrm{PWM} = \frac{f_\text{clk}}{\mathrm{PWM\_DIV} \times 2^{\mathrm{PWM\_BITS}}} = \frac{100\,\text{MHz}}{390 \times 256} \approx 1\,\text{kHz}
 ```
 
 - 1 kHz 遠高於人眼看得出閃爍的頻率。
@@ -85,8 +85,8 @@ PWM 頻率 = CLK_FREQ_HZ / (PWM_DIV × 2^PWM_BITS) ≈ 1 kHz
 
 人眼對亮度的感受不是線性的，直接用[三角波](https://zh.wikipedia.org/zh-tw/三角波)會覺得燈很快就變亮。所以輸出前先查表校正，γ = 2.2：
 
-```text
-gamma(x) = round(255 × (x / 255)^2.2)
+```math
+\mathrm{gamma}(x) = \mathrm{round}\left( 255 \times \left( \frac{x}{255} \right)^{2.2} \right)
 ```
 
 8 顆 LED 共用一份表。
@@ -165,14 +165,10 @@ LED 熄滅，波形從最暗開始漸亮。設定回到預設：基礎模式、�
 | Port | 板上元件 | 腳位 | IOSTANDARD |
 |---|---|---|---|
 | `clk` | System clock 100 MHz | Y9 | LVCMOS33 |
-| `reset` | BTNC | P16 | LVCMOS25 |
-| `btn_mode` | BTNU | T18 | LVCMOS25 |
-| `btn_hold` | BTNL | N15 | LVCMOS25 |
-| `btn_breath` | BTNR | R18 | LVCMOS25 |
+| `reset` | BTNC（中） | P16 | LVCMOS25 |
+| `btn_mode` | BTNU（上） | T18 | LVCMOS25 |
+| `btn_hold` | BTNL（左） | N15 | LVCMOS25 |
+| `btn_breath` | BTNR（右） | R18 | LVCMOS25 |
 | `led(0)` ~ `led(7)` | LD0 ~ LD7 | T22 / T21 / U22 / U21 / V22 / W22 / U19 / U14 | LVCMOS33 |
 
 實作結果（Vivado 2018.3）：約 290 LUT、320 FF、0.5 Block RAM，WNS +3.2 ns。
-
-## 11. 待確認
-
-- 作業是否指定呼吸週期、PWM 頻率或解析度。

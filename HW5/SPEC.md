@@ -21,6 +21,7 @@
 
 - 目標板 EGO-XZ7（`xc7z020clg484-1`，100 MHz）
 - Top 模組 `HW_5` = PS（讀鍵盤）+ PL 部分 `HW_5_pong`（遊戲與畫面）
+- 設計為 [VHDL](https://zh.wikipedia.org/zh-tw/VHDL)-93（`ieee.numeric_std`），測試檔為 VHDL 2008；PS 程式為 C，SDK 2018.3 裸機（standalone）
 - 不用 [framebuffer](https://zh.wikipedia.org/zh-tw/幀緩衝器)：每個像素直接和球、球拍、牆、數字這些矩形比對
 - 遊戲每幀只在[垂直遮沒](https://zh.wikipedia.org/zh-tw/垂直空白間隙)期間更新一次
 - 沿用 HW3 的視訊時序與 HDMI 輸出級、HW4 的按鈕介面
@@ -50,7 +51,7 @@
 
 | 名稱 | 預設值 | 說明 |
 |---|---|---|
-| `PADDLE_SPEED` | 6 | 球拍速度 |
+| `PADDLE_SPEED` | 6 | 球拍速度（從上到下約 1.0 s） |
 | `VX_SLOW`、`VX_FAST` | 4、6 | 起始球速（SW0 撥下、撥上） |
 | `VX_STEP`、`VX_MAX` | 2、12 | 每次加速的量、球速上限 |
 | `SPEEDUP_HITS` | 2 | 每回擊幾次加速一次 |
@@ -81,7 +82,7 @@
 | `led(7:0)` | out | 見 §10 |
 | `kbd(7:0)` | in | 按鍵狀態，只在 `HW_5_pong`，見 §12.3 |
 
-`HW_5` 另外有 PS 的 DDR 與 MIO 腳位。
+`HW_5` 另外有 PS 的 DDR 與 MIO 腳位（`DDR_*`、`FIXED_IO_*`），沒有 `kbd`。
 
 ## 4. 畫面配置
 
@@ -127,8 +128,7 @@
 
 ### 4.4 x 座標都用偶數
 
-HDMI [4:2:2](https://zh.wikipedia.org/zh-tw/色度抽樣) 每兩個像素共用一組色度，物件的左右邊界落在一對中間就會出現色邊（HW3 SPEC §6.1）。
-所以所有物件的 x 邊界與球速都是偶數。y 方向沒有這個限制。
+HDMI 用的 [YCbCr 4:2:2](../HW3/docs/hdmi.md#先看懂-ycbcr-422) 每兩個像素共用一組色度，物件的左右邊界落在一對中間就會出現色邊。所以所有物件的 x 邊界與球速都是偶數。y 方向沒有這個限制。
 
 ## 5. 遊戲規則
 
@@ -152,13 +152,12 @@ HDMI [4:2:2](https://zh.wikipedia.org/zh-tw/色度抽樣) 每兩個像素共用�
 
 看的是球這一幀有沒有**穿過球拍的擊球面**，而不是有沒有重疊，這樣球速再快也不會穿過球拍。以左球拍為例：
 
-```text
-穿過擊球面：移動前 x ≥ 44，移動後 x < 44
-垂直有重疊：球和球拍的 y 範圍有交集
-```
+| 條件 | 意思 |
+|---|---|
+| 穿過擊球面 | 移動前 $`x \ge 44`$ ，移動後 $`x \lt 44`$ |
+| 垂直有重疊 | 球和球拍的 y 範圍有交集 |
 
-兩個條件都成立就是擊中：球拉回擊球面，水平反向，並依 §5.5 決定角度。
-沒擊中而碰到畫面左右邊就失分。球一旦過了擊球面就不會再被擊中。
+兩個條件都成立就是擊中：球拉回擊球面，水平反向，並依 §5.5 決定角度。沒擊中而碰到畫面左右邊就失分。球一旦過了擊球面就不會再被擊中。
 
 ### 5.5 反彈角度
 
@@ -190,8 +189,7 @@ HDMI [4:2:2](https://zh.wikipedia.org/zh-tw/色度抽樣) 每兩個像素共用�
 
 ## 7. 每幀更新（`HW_5_game`）
 
-遊戲狀態只在每幀最後一條可視行畫完後（`frame_tick`）更新一次，所以整幀畫面看到的座標都相同。
-按鍵先記下來，等下一個 `frame_tick` 才處理。同一幀裡擊中優先於失分。
+遊戲狀態只在每幀最後一條可視行畫完後（`frame_tick`）更新一次，所以整幀畫面看到的座標都相同。按鍵先記下來，等下一個 `frame_tick` 才處理。同一幀裡擊中優先於失分。
 
 §7.1 ~ §7.3 的事件判斷與暫存器見 [docs/game.md](docs/game.md#7-每幀更新hw_5_game)。
 
@@ -265,7 +263,7 @@ BTNC 只重設 PL：比分歸零、左方發球、球拍置中，HDMI 重新設�
 | 需求 | 測試檔 | 怎麼確認 |
 |---|---|---|
 | R1 | `HW_5_tb` | 每個像素等於參考畫面；同步時序、[YCbCr](https://zh.wikipedia.org/zh-tw/YCbCr)、像素時脈、ADV7511 設定；遊戲狀態只在遮沒期間改變 |
-| R2 | `HW_5_tb`、上板 | 模擬由測試檔給 `kbd`；USB 列舉與實際按鍵以上板確認 |
+| R2 | `HW_5_tb`、上板 | 模擬由測試檔給 `kbd`；USB 列舉與實際按鍵以[影片](https://youtu.be/L0rkgwjnV50)確認 |
 | R3 | `HW_5_game_tb` | 8 段反彈位置、撞牆、最高球速時擊球都發生過且正確 |
 | R4 | `HW_5_game_tb` | 起始球速、加速與上限 |
 | R5 | `HW_5_game_tb` | 左右失分、發球方、勝負與重新開局 |
@@ -283,7 +281,7 @@ BTNC 只重設 PL：比分歸零、左方發球、球拍置中，HDMI 重新設�
 | `sw_speed` | SW0 | F22 | LVCMOS25 |
 | `led(0)` ~ `led(7)` | LD0 ~ LD7 | T22 / T21 / U22 / U21 / V22 / W22 / U19 / U14 | LVCMOS33 |
 | `hdmi_clk`、`hdmi_hs`、`hdmi_vs` | ADV7511 | W18、V17、W17 | LVCMOS33 |
-| `hdmi_scl`、`hdmi_sda` | ADV7511 [I2C](https://zh.wikipedia.org/zh-tw/I²C) | AA18、Y16 | LVCMOS33 |
+| `hdmi_scl`、`hdmi_sda` | ADV7511 [I2C](https://zh.wikipedia.org/zh-tw/I²C) | AA18、Y16 | LVCMOS33，`PULLUP true` |
 | `hdmi_d(23:0)` | ADV7511 | 見 `constraints/HW_5.xdc` | LVCMOS33 |
 
 實作結果（Vivado 2018.3，含 PS 的周邊）：1193 LUT、862 FF，不用 DSP 與 BRAM，WNS +0.30 ns。

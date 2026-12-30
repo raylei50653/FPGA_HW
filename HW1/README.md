@@ -1,7 +1,6 @@
 # HW1 雙計數器狀態機
 
-用一個兩狀態 [FSM](https://zh.wikipedia.org/zh-tw/有限狀態機) 輪流驅動兩個計數器：Count1 從 0 上數到 9，換 Count2 從 253 下數到 17，再回到 Count1。
-目的是練習 [VHDL](https://zh.wikipedia.org/zh-tw/VHDL) 同步設計的基本寫法：狀態暫存器、下一狀態邏輯、受狀態致能的計數器分開撰寫。
+用一個兩狀態 [FSM](https://zh.wikipedia.org/zh-tw/有限狀態機) 輪流驅動兩個計數器：Count1 從 0 上數到 9，換 Count2 從 253 下數到 17，再回到 Count1。目的是練習 [VHDL](https://zh.wikipedia.org/zh-tw/VHDL) 同步設計的基本寫法：狀態暫存器、下一狀態邏輯、受狀態致能的計數器分開撰寫。
 
 ![HW1 架構圖](docs/architecture.png)
 
